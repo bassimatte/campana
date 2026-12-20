@@ -25,6 +25,10 @@ self.onmessage = async ({ data: { settings, minutes, format } }) => {
     }
     self.postMessage({ file: encoder.finish() });
   } catch (error) {
-    self.postMessage({ error: error.message });
+    self.postMessage({
+      error: error?.message || 'The export failed.',
+      name: error?.name,
+      stack: error?.stack,
+    });
   }
 };

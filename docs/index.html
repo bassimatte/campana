@@ -494,6 +494,18 @@
       cursor: pointer; transition: all 0.15s;
     }
     .settings-about-btn:hover { border-color: var(--accent-mid); color: var(--accent); background: var(--accent-dim); }
+    .settings-row[hidden] { display: none; }
+    #problemDialog {
+      padding: 0; color: var(--text); width: min(calc(100% - 32px), 420px);
+    }
+    #problemDialog:not([open]) { display: none; }
+    #problemDialog::backdrop { background: rgba(0,0,0,0.45); backdrop-filter: blur(4px); }
+    #problemDialog label { font-size: 13px; }
+    #problemDialog textarea {
+      display: block; width: 100%; margin: 8px 0 12px; padding: 10px;
+      background: var(--seg-bg); color: var(--text); border: 1px solid var(--card-border);
+      border-radius: 8px; font: inherit; resize: vertical;
+    }
     /* ── Export duration modal ── */
     .export-dur-pills { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0; }
     .dur-pill {
@@ -513,6 +525,7 @@
     .btn-start-export:hover { opacity: 0.88; }
     .btn-start-export:disabled { opacity: 0.45; cursor: not-allowed; }
   </style>
+  <script defer src="browser-audio/error-tracking.js"></script>
 </head>
 <body>
 <div class="shell">
@@ -528,7 +541,7 @@
     </div>
     <div class="hdr-right">
       <span class="status-dot" id="statusDot"></span>
-      <button class="info-btn" onclick="openSettings()" title="Settings">⚙</button>
+      <button class="info-btn" id="settingsBtn" onclick="openSettings()" title="Settings">⚙</button>
     </div>
   </div>
 
@@ -783,10 +796,28 @@
              target="_blank" rel="noopener"
              style="font-size:11px;color:var(--muted);text-decoration:none;font-family:monospace;letter-spacing:0.05em;">GitHub ↗</a>
         </div>
+        <div class="settings-row" id="problemRow" hidden>
+          <button type="button" class="settings-about-btn" id="problemBtn">Report a Problem</button>
+        </div>
       </div>
     </div>
   </div>
 </div>
+
+<dialog class="modal" id="problemDialog" aria-labelledby="problemTitle">
+  <div class="modal-hdr">
+    <span class="modal-title" id="problemTitle">Report a Problem</span>
+    <button class="modal-close" type="button" aria-label="Close">✕</button>
+  </div>
+  <form class="modal-body" id="problemForm">
+    <label>What went wrong? What did you expect?
+      <textarea required maxlength="2000" rows="5" autofocus></textarea>
+    </label>
+    <p>Send your description and the app version to Sentry. Leave out personal details.</p>
+    <button class="btn-start-export" type="submit">Send report</button>
+    <p role="status"></p>
+  </form>
+</dialog>
 
 <!-- Export duration modal -->
 <div class="modal-overlay" id="exportModal" onclick="closeExportOnBg(event)">
@@ -865,6 +896,7 @@
 
       <h3>Privacy</h3>
       <p>The public Campana website uses <a href="https://umami.is/" target="_blank" rel="noopener" style="color:var(--accent)">Umami</a> for anonymous, aggregate usage statistics. It records playback and export attempts, successful playback, broad listening-duration milestones, completed exports, and coarse failure categories so the project can be improved. Campana does not send seeds, control values, filenames, audio, or exact error messages. Analytics is disabled for local installations, repository forks, and the Railway backend.</p>
+      <p>When enabled, Sentry receives error categories, app code locations and the app version. Automatic reports exclude raw error messages, seeds, control values and audio. Report a Problem sends the description you choose to submit. Do Not Track and Global Privacy Control disable error reporting.</p>
     </div>
     <div class="modal-foot">48 kHz · 16-bit stereo · generative · infinite<br>Created by <a href="https://freesound.org/people/bassimat/" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none">Matteo Bassi</a><br><a class="creator-link" href="https://bassimatte.github.io/#instruments">More tools by Matteo Bassi ↗</a></div>
   </div>
@@ -1333,10 +1365,11 @@ async function startPlayback() {
 
   function fail(error) {
     if (playback !== session) return;
+    const stage = session.started ? 'stream' : 'initial';
+    const reason = analyticsFailureReason(error);
+    window.campanaErrors?.report('playback', error, { stage, reason });
     trackUsage('campana_audio_failed', {
-      ...analytics,
-      stage: session.started ? 'stream' : 'initial',
-      reason: analyticsFailureReason(error),
+      ...analytics, stage, reason,
     });
     stopPlayback(false);
     setStatus('Audio error. ' + error.message);
@@ -1363,7 +1396,7 @@ async function startPlayback() {
     if (playback !== session) return;
 
     const worker = session.worker = new Worker(browserAudioAsset('live-worker.mjs'), { type: 'module' });
-    worker.onerror = event => fail(Error(event.message || 'The playback worker failed.'));
+    worker.onerror = event => fail(event.error ?? Error(event.message || 'The playback worker failed.'));
     const gain = session.gain = audioCtx.createGain();
     gain.connect(masterGain);
     const node = session.node = new AudioWorkletNode(audioCtx, 'campana-live', {
@@ -1433,6 +1466,7 @@ function renderExport() {
   $('exportStatus').textContent = 'Preparing ' + format.toUpperCase() + '…';
   let stage = 'start';
   function fail(error) {
+    window.campanaErrors?.report('export', error, { stage, format });
     trackUsage('campana_export_failed', { ...analytics, stage });
     finishExport('Export error. ' + error.message);
   }
@@ -1440,12 +1474,17 @@ function renderExport() {
     const worker = exportWorker = new Worker(browserAudioAsset('export-worker.mjs'), { type: 'module' });
     $('exportLabel').textContent = 'Cancel export';
     worker.onerror = event => {
-      if (exportWorker === worker) fail(Error(event.message || 'The export worker failed.'));
+      if (exportWorker === worker) {
+        fail(event.error ?? Error(event.message || 'The export worker failed.'));
+      }
     };
     worker.onmessage = ({ data }) => {
       if (exportWorker !== worker) return;
       if (data.error) {
-        fail(Error(data.error));
+        const error = Error(data.error);
+        if (data.name) error.name = data.name;
+        if (data.stack) error.stack = data.stack;
+        fail(error);
       } else if (data.file) {
         stage = 'download';
         try {

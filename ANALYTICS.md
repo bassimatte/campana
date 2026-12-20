@@ -89,3 +89,35 @@ completion. Break down `campana_audio_started`, `campana_listening_reached`, and
 `campana_export_completed` by the `preset` property to compare actual preset
 usage and depth of listening. Failure events can be broken down by their coarse
 stage and reason fields, then by preset, without collecting raw error messages.
+
+## Sentry error reporting
+
+The official GitHub Pages app can send uncaught JavaScript errors, rejected
+promises, and handled playback and export failures to Sentry. Automatic
+reports are capped at 12 per page load. They contain allowlisted categories,
+Campana code paths and line numbers, and the deployed Git commit. The app
+omits raw messages, URL parameters, user settings, audio, and session
+recordings. Do Not Track and Global Privacy Control disable the SDK.
+
+**Settings → Report a Problem** is available when Sentry is active. It sends
+the visitor's description and the release version after they submit the form.
+If delivery fails, the description stays in the form for retry.
+
+### GitHub Pages configuration
+
+Set `dsn` in [error-tracking-config.json](docs/error-tracking-config.json) to
+the Campana project's public JavaScript DSN. Leave the GitHub Pages build
+revision expression in place. Deploy the file through the normal Pages build.
+Clear the DSN and publish again to disable reporting. The app loads Sentry
+from its official CDN and sends reports directly to Sentry from the browser.
+
+To test all report paths locally with the real SDK, install Playwright for
+Python and use Chromium.
+
+```sh
+curl -fsSLo /tmp/campana-sentry-sdk.js https://browser.sentry-cdn.com/9.47.0/bundle.min.js
+python test_error_tracking_browser.py /tmp/campana-sentry-sdk.js
+```
+
+The test intercepts the SDK's uploads and checks the contents, opt-outs, rate
+limit, feedback retry, and acknowledgement.
