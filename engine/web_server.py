@@ -38,8 +38,7 @@ import numpy as np
 from .synth import render_chunk, render_track, stereo_to_wav_bytes, generate_bell_events, _LOOKAHEAD_BEATS, note_freq, transpose_note
 from .presets import PRESETS, KEYS, SCALES, resolve_preset_id
 
-_STATIC_DIR = Path(__file__).resolve().parent / "static"
-_STATIC_DIR.mkdir(exist_ok=True)
+_STATIC_DIR = Path(__file__).resolve().parent.parent / "docs"
 
 # ── Background render jobs (async export) ─────────────────────────────────────
 def _positive_number_env(name: str, default: float) -> float:
@@ -248,6 +247,7 @@ def _convert_audio_file(wav_path: Path, fmt: str) -> tuple:
     return wav_path, "audio/wav", "wav"
 
 app = FastAPI(title="Bells Generator", version="1.0", lifespan=_app_lifespan)
+app.mount("/browser-audio", StaticFiles(directory=_STATIC_DIR / "browser-audio"), name="browser-audio")
 
 app.add_middleware(
     CORSMiddleware,
