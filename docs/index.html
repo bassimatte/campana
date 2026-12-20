@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
@@ -175,28 +175,6 @@
     }
     .viz-label.playing { color: var(--accent); }
     .viz-label.loading { color: var(--accent); }
-
-    /* ── Wake banner (host cold-start indicator) ── */
-    .wake-banner {
-      position: absolute; inset: 0; z-index: 10;
-      display: flex; align-items: center; justify-content: center;
-      opacity: 0; pointer-events: none;
-      transition: opacity 0.5s ease;
-    }
-    .wake-banner.visible { opacity: 1; }
-    .wake-pill {
-      display: flex; align-items: center; gap: 8px;
-      background: var(--card); border: 1px solid var(--card-border);
-      border-radius: 100px; padding: 7px 15px;
-      font-size: 11px; color: var(--muted); font-weight: 500;
-      letter-spacing: 0.04em;
-      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
-    }
-    .wake-dot {
-      width: 6px; height: 6px; border-radius: 50%;
-      background: var(--accent); flex-shrink: 0;
-      animation: pulse 0.9s ease-in-out infinite;
-    }
 
     /* ── Inner padding ── */
     .inner { padding: 16px 20px 20px; }
@@ -558,12 +536,6 @@
   <div class="viz">
     <canvas id="viz"></canvas>
     <span class="viz-label" id="vizLabel">idle</span>
-    <div class="wake-banner" id="wakeBanner">
-      <div class="wake-pill">
-        <span class="wake-dot"></span>
-        <span id="wakeText">waking up…</span>
-      </div>
-    </div>
   </div>
 
   <div class="inner">
@@ -740,7 +712,7 @@
 
   <!-- Transport -->
   <div class="transport">
-    <button class="btn-play" id="playBtn" onclick="togglePlay()">
+    <button class="btn-play" id="playBtn" aria-label="Play" onclick="togglePlay()">
       <svg id="playIcon" width="20" height="20" viewBox="0 0 20 20" fill="none">
         <polygon points="6,3 18,10 6,17" fill="white"/>
       </svg>
@@ -750,14 +722,15 @@
       <input type="number" id="seedVal" class="seed-input" value="42" min="0" max="99999" step="1" disabled title="Seed value">
     </div>
     <div class="transport-info">
-      <div class="t-status" id="tStatus">Ready</div>
+      <div class="t-status" id="tStatus" role="status">Ready</div>
+      <div class="t-status" id="exportStatus" role="status"></div>
     </div>
     <button class="btn-export" id="exportBtn" onclick="openExportModal()">
       <svg width="12" height="12" viewBox="0 0 12 12" fill="none"
            stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
         <path d="M6 1v7M3 5l3 3 3-3M1 10v1h10v-1"/>
       </svg>
-      Export
+      <span id="exportLabel">Export</span>
     </button>
   </div>
 
@@ -806,9 +779,9 @@
         </div>
         <div class="settings-row">
           <span class="settings-label">Code</span>
-          <a id="app-version-link" href="https://github.com/bassimatte/campana"
+          <a href="https://github.com/bassimatte/campana"
              target="_blank" rel="noopener"
-             style="font-size:11px;color:var(--muted);text-decoration:none;font-family:monospace;letter-spacing:0.05em;">…</a>
+             style="font-size:11px;color:var(--muted);text-decoration:none;font-family:monospace;letter-spacing:0.05em;">GitHub ↗</a>
         </div>
       </div>
     </div>
@@ -888,7 +861,7 @@
       </ul>
 
       <h3>Architecture</h3>
-      <p>Audio is synthesised server-side in Python (NumPy/SciPy) and streamed to the browser as WAV chunks via a FastAPI backend. The Web Audio API schedules chunks gaplessly using a two-chunk prefetch buffer. Exports are rendered in 32-beat chunks through an async job queue, keeping peak memory under 250 MB regardless of duration.</p>
+      <p>Campana generates bell strikes and effects on your device. A Web Worker renders audio and an AudioWorklet plays it continuously. A separate worker renders 48 kHz stereo WAV, FLAC and MP3 downloads.</p>
 
       <h3>Privacy</h3>
       <p>The public Campana website uses <a href="https://umami.is/" target="_blank" rel="noopener" style="color:var(--accent)">Umami</a> for anonymous, aggregate usage statistics. It records playback and export attempts, successful playback, broad listening-duration milestones, completed exports, and coarse failure categories so the project can be improved. Campana does not send seeds, control values, filenames, audio, or exact error messages. Analytics is disabled for local installations, repository forks, and the Railway backend.</p>
@@ -897,10 +870,8 @@
   </div>
 </div>
 
-<script>
-// ── API URL helper (passthrough for local server; replaced in docs build) ──
-const CAMPANA_API_BASE = 'https://campana-production.up.railway.app';
-    function apiUrl(path) { return CAMPANA_API_BASE + path; }
+<script type="module">
+import { presets as presetDefs } from "./browser-audio/catalog.mjs";
 
 // ── Privacy-safe product analytics ─────────────────────────────────────────
 // Analytics is intentionally limited to the canonical GitHub Pages app.
@@ -1040,35 +1011,6 @@ window.onunhandledrejection = e => {
   if (el) el.textContent = 'Async error: ' + (e.reason?.message || e.reason);
 };
 
-// ── Cold-start wakeup indicator (GitHub Pages / remote API only) ──────────
-(function () {
-  if (typeof CAMPANA_API_BASE === 'undefined') return; // local — skip
-  const banner   = document.getElementById('wakeBanner');
-  const wakeText = document.getElementById('wakeText');
-  let bannerShown = false;
-
-  // Show banner after 1.5 s if server hasn't replied yet
-  const showTimer = setTimeout(() => {
-    bannerShown = true;
-    banner.classList.add('visible');
-  }, 1500);
-
-  // After 15 s, hint that it's a longer cold start
-  const hintTimer = setTimeout(() => {
-    if (bannerShown) wakeText.textContent = 'still waking… (~30s)';
-  }, 15000);
-
-  // Ping the server; hide banner when it responds (or errors)
-  fetch(apiUrl('/api/presets'))
-    .catch(() => {})
-    .finally(() => {
-      clearTimeout(showTimer);
-      clearTimeout(hintTimer);
-      banner.classList.remove('visible');
-    });
-})();
-
-
 function openInfo()  { document.getElementById('infoModal').classList.add('open'); }
 function closeInfo() { document.getElementById('infoModal').classList.remove('open'); }
 function closeInfoOnBg(e) { if (e.target === e.currentTarget) closeInfo(); }
@@ -1082,6 +1024,7 @@ function closeSettingsOnBg(e) { if (e.target === e.currentTarget) closeSettings(
 let exportDurMinutes = 1;
 let exportFormat = 'wav';
 function openExportModal() {
+  if (exportWorker) return finishExport('Export canceled');
   document.getElementById('exportModal').classList.add('open');
 }
 function closeExportModal() { document.getElementById('exportModal').classList.remove('open'); }
@@ -1096,9 +1039,9 @@ function selectFmt(btn, fmt) {
   document.querySelectorAll('#fmtPills .dur-pill').forEach(p => p.classList.remove('selected'));
   btn.classList.add('selected');
 }
-async function startExport() {
+function startExport() {
   closeExportModal();
-  await exportWav();
+  renderExport();
 }
 
 // ── Theme ──────────────────────────────────────────────────────────────────
@@ -1109,42 +1052,12 @@ function applyTheme(dark) {
   if (tog) tog.checked = dark;
   localStorage.setItem('campana-theme', next);
 }
-function toggleTheme() {
-  applyTheme(document.documentElement.getAttribute('data-theme') !== 'dark');
-}
 (function(){
   const t = localStorage.getItem('campana-theme') || 'light';
   document.documentElement.setAttribute('data-theme', t);
-  document.addEventListener('DOMContentLoaded', () => {
-    const tog = document.getElementById('darkToggle');
-    if (tog) tog.checked = (t === 'dark');
-  });
+  document.getElementById('darkToggle').checked = t === 'dark';
 })();
 
-// ── Version display ────────────────────────────────────────────────────────
-(async () => {
-  const REPO = 'bassimatte/campana';
-  const BASE = 'https://github.com/' + REPO;
-  function _applyVersion(sha) {
-    const el = document.getElementById('app-version-link');
-    if (!el) return;
-    el.textContent = sha.slice(0, 7);
-    el.href = `${BASE}/commit/${sha}`;
-    el.title = `GitHub commit ${sha.slice(0, 7)}`;
-  }
-  try {
-    const r = await fetch(apiUrl('/api/version'));
-    if (r.ok) {
-      const v = await r.json();
-      if (v && v.sha && v.sha !== 'unknown') { _applyVersion(v.sha); return; }
-    }
-  } catch (_) {}
-  try {
-    const r = await fetch(`https://api.github.com/repos/${REPO}/commits/master?per_page=1`);
-    const d = await r.json();
-    if (d && d.sha) _applyVersion(d.sha);
-  } catch (_) {}
-})();
 function setTab(name) {
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.id === 'tab-' + name));
   document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
@@ -1155,6 +1068,7 @@ let selTexture = 'tubular';
 function setTexture(v) {
   selTexture = v;
   document.querySelectorAll('#textureSeg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === v));
+  markDirty();
 }
 
 // ── Octave ─────────────────────────────────────────────────────────────────
@@ -1162,6 +1076,7 @@ let baseOctave = 0;
 function setOctave(v) {
   baseOctave = v;
   document.querySelectorAll('#octaveSeg .seg-btn').forEach(b => b.classList.toggle('active', parseInt(b.dataset.val) === v));
+  markDirty();
 }
 
 // ── Value display ──────────────────────────────────────────────────────────
@@ -1188,6 +1103,7 @@ function toggleSeedLock() {
 
 
 function getParams() {
+  const seed = Number.parseInt($('seedVal').value, 10);
   return {
     preset:            selPreset,
     bpm:               parseInt($('bpmSelect').value),
@@ -1211,51 +1127,33 @@ function getParams() {
     time_scatter:      parseFloat($('time_scatter').value),
     shimmer:           parseFloat($('shimmer').value),
     scale_mode:        $('scale_mode').value,
-    seed_base:         sessionSeed,
+    seed_base:         Number.isFinite(seed) ? seed : 42,
   };
 }
 
 // ── Audio state — declared early so drawViz and all functions can access ────
-let audioCtx    = null;
-let masterGain  = null;
-let isPlaying   = false;
-let playToken   = 0;
-let activeChunks= new Set();
-let selPreset   = 'meditation';
-let presetDefs  = {};
-let sessionSeed = 42;
-let seedLocked  = false;
+let audioCtx = null;
+let masterGain = null;
+let workletModule = null;
+let playback = null;
+let selPreset = 'sera';
+let seedLocked = false;
 let listeningMilestoneTimers = [];
-
-const FIRST_BEATS = 6;
-const CHUNK_BEATS = 12;
-const CROSSFADE   = 0.5;
-const PLAY_FADE   = 0.3;
-const STOP_FADE   = 0.5;
-const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 function clearListeningMilestones() {
   listeningMilestoneTimers.forEach(clearTimeout);
   listeningMilestoneTimers = [];
 }
 
-function scheduleListeningMilestones(token, preset) {
+function scheduleListeningMilestones(session, preset) {
   clearListeningMilestones();
   [['30s', 30_000], ['2m', 120_000], ['5m', 300_000]].forEach(([duration, delay]) => {
     listeningMilestoneTimers.push(setTimeout(() => {
-      if (isPlaying && token === playToken) {
+      if (playback === session) {
         trackUsage('campana_listening_reached', { preset, duration });
       }
     }, delay));
   });
-}
-
-// Sleep until audioCtx reaches targetTime, checking every 300 ms so stop
-// commands are responsive. Never sleeps if the target is already past.
-async function sleepUntil(targetTime, token) {
-  while (audioCtx.currentTime < targetTime && isPlaying && playToken === token) {
-    await sleep(300);
-  }
 }
 
 // ── Canvas waveform ────────────────────────────────────────────────────────
@@ -1274,8 +1172,8 @@ resizeCanvas();
 function drawViz() {
   const w = canvas.width, h = canvas.height, dpr = devicePixelRatio || 1;
   ctx2.clearRect(0, 0, w, h);
-  const amp = isPlaying ? 0.18 : 0.04;
-  const spd = isPlaying ? 2.6  : 0.5;
+  const amp = playback?.started ? 0.18 : 0.04;
+  const spd = playback?.started ? 2.6  : 0.5;
   const cs  = getComputedStyle(document.documentElement);
   const accent = cs.getPropertyValue('--accent').trim();
 
@@ -1294,7 +1192,7 @@ function drawViz() {
     }
     ctx2.stroke();
   });
-  wPhase += isPlaying ? 0.04 : 0.005;
+  wPhase += playback?.started ? 0.04 : 0.005;
 
   // Note dots — appear at scheduled audioCtx time, drift upward, fade with bell decay
   if (audioCtx) {
@@ -1357,11 +1255,11 @@ let isDirty = false;
 function updatePlayBtn() {
   const btn = $('playBtn');
   btn.classList.remove('playing', 'dirty');
-  if (isPlaying && isDirty) {
+  if (playback && isDirty) {
     btn.classList.add('dirty');
     btn.innerHTML = svgUpdate;
     btn.title = 'Apply changes';
-  } else if (isPlaying) {
+  } else if (playback) {
     btn.classList.add('playing');
     btn.innerHTML = svgPause;
     btn.title = 'Pause';
@@ -1369,305 +1267,217 @@ function updatePlayBtn() {
     btn.innerHTML = svgPlay;
     btn.title = 'Play';
   }
+  btn.setAttribute('aria-label', btn.title);
 }
 
 function markDirty() {
-  if (isPlaying && !isDirty) {
+  if (playback && !isDirty) {
     isDirty = true;
     updatePlayBtn();
   }
 }
 
 // ── Audio engine ───────────────────────────────────────────────────────────
-
-function initAudioSync() {
-  // Must run synchronously inside the gesture handler — iOS Safari revokes
-  // permission to resume AudioContext once any async operation has run.
-  if (!audioCtx) {
-    audioCtx   = new (window.AudioContext || window.webkitAudioContext)();
-    masterGain = audioCtx.createGain();
-    masterGain.gain.value = parseFloat($('volume').value);
-    masterGain.connect(audioCtx.destination);
-  }
-  if (audioCtx.state === 'suspended') audioCtx.resume(); // intentionally not awaited here
+function browserAudioAsset(path) {
+  return new URL('./browser-audio/' + path, import.meta.url);
 }
 
-async function ensureAudio() {
-  initAudioSync();
-  // Wait for context to actually be running before we try to schedule audio
-  if (audioCtx.state !== 'running') await audioCtx.resume();
-}
-
-async function fetchChunk(beatOffset, beats, params) {
-  const body = JSON.stringify({ ...params, beat_offset: beatOffset, chunk_beats: beats });
-  let resp;
-  for (let attempt = 0; attempt < 3; attempt++) {
-    try {
-      resp = await fetch(apiUrl('/api/preview'), {
-        method:  'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body,
-      });
-      break;
-    } catch (err) {
-      if (attempt === 2) throw err;
-      await sleep(attempt === 0 ? 700 : 1600);
-    }
-  }
-  if (!resp.ok) {
-    let detail = `Server error ${resp.status}`;
-    try { const j = await resp.json(); detail = j.detail || detail; } catch(_) {}
-    throw new Error(detail.split('\n')[0]);
-  }
-  // Parse note events for the visualiser
-  let events = [];
-  try { const hdr = resp.headers.get('X-Events'); if (hdr) events = JSON.parse(hdr); } catch(_) {}
-  const buf = await audioCtx.decodeAudioData(await resp.arrayBuffer());
-  return { buf, events };
-}
-
-// scheduleChunk: schedule buffer at startTime using musicBeats (not buffer.duration)
-// to compute the hand-off time. The reverb tail in the buffer keeps playing
-// naturally, overlapping with the next chunk for a continuous soundscape.
-function scheduleChunk(buffer, startTime, token, musicBeats, bpm, events = []) {
-  const musicDur = musicBeats * 60.0 / bpm;
-  const fade     = Math.min(CROSSFADE, musicDur * 0.1);
-  const end      = startTime + buffer.duration;
-  const s0       = startTime + fade;
-
-  const src  = audioCtx.createBufferSource();
-  const gain = audioCtx.createGain();
-
-  src.buffer = buffer; src.connect(gain); gain.connect(masterGain);
-  gain.gain.setValueAtTime(0, startTime);
-  gain.gain.linearRampToValueAtTime(1, s0);
-
-  const chunk = { src, gain, token };
-  activeChunks.add(chunk);
-  src.onended = () => {
-    activeChunks.delete(chunk);
-    try { src.disconnect(); gain.disconnect(); } catch(_) {}
-  };
-  src.start(startTime);
-  src.stop(end + 0.02);
-
-  // Schedule visual note dots — each event fires at its absolute audioCtx time
-  for (const ev of events) {
-    pendingNotes.push({ at: startTime + ev.t, freq: ev.f, vel: ev.v });
-  }
-
-  const schedEnd = startTime + musicDur - fade;
-  return { endTime: end, fade, schedEnd };
-}
-
-// ── Streaming loop — schedule-ahead strategy ─────────────────────────────
-// Keep 2 fetches in-flight at all times. Schedule each chunk immediately
-// when its fetch resolves — no busy-wait. Web Audio handles future startTimes.
-// beat_offset is tracked client-side and passed directly to the server so
-// the sequence is always contiguous (no skipped beats from index arithmetic).
-async function streamLoop({buf: firstBuffer, events: firstEvents}, token, params, analyticsContext) {
-  // Schedule first (short) buffer
-  let schedEnd = audioCtx.currentTime + 0.05;
-  const s0 = scheduleChunk(firstBuffer, schedEnd, token, FIRST_BEATS, params.bpm, firstEvents);
-  schedEnd = s0.schedEnd;
-
-  let nextBeat = FIRST_BEATS;
-
-  let p1 = fetchChunk(nextBeat,              CHUNK_BEATS, params);
-  let p2 = fetchChunk(nextBeat + CHUNK_BEATS, CHUNK_BEATS, params);
-  nextBeat += CHUNK_BEATS * 2;
-
-  while (isPlaying && token === playToken) {
-    let chunk;
-    try {
-      chunk = await p1;
-    } catch (e) {
-      if (!isPlaying || token !== playToken) break;
-      setStatus('Buffering…', 'loading');
-      try { chunk = await fetchChunk(nextBeat - CHUNK_BEATS * 2, CHUNK_BEATS, params); } catch (_) {}
-      if (!chunk) {
-        trackUsage('campana_audio_failed', {
-          stage: 'stream', reason: analyticsFailureReason(e),
-          preset: analyticsContext.preset, texture: analyticsContext.texture,
-        });
-        await hardStop(); setStatus('Render error', ''); break;
-      }
-    }
-    if (!isPlaying || token !== playToken) break;
-
-    const sched = scheduleChunk(chunk.buf, Math.max(audioCtx.currentTime + 0.05, schedEnd), token, CHUNK_BEATS, params.bpm, chunk.events);
-    schedEnd = sched.schedEnd;
-    setStatus('Playing', 'playing');
-
-    p1 = p2;
-    p2 = fetchChunk(nextBeat, CHUNK_BEATS, params);
-    nextBeat += CHUNK_BEATS;
-
-    await sleepUntil(schedEnd - 1.5, token);
-    if (!isPlaying || token !== playToken) break;
-  }
-}
-
-async function hardStop() {
+function stopPlayback(fade = true) {
+  const session = playback;
+  playback = null;
+  isDirty = false;
   clearListeningMilestones();
-  for (const c of activeChunks) {
-    try { c.src.stop(); } catch(_) {}
-    try { c.src.disconnect(); c.gain.disconnect(); } catch(_) {}
-  }
-  activeChunks.clear();
-  isDirty = false; updatePlayBtn();
-}
+  pendingNotes = [];
+  updatePlayBtn();
+  setStatus('Ready');
 
-async function stopPlayback() {
-  isPlaying = false; playToken++;
-  if (masterGain && audioCtx) {
-    const now = audioCtx.currentTime;
-    masterGain.gain.cancelScheduledValues(now);
-    masterGain.gain.setValueAtTime(masterGain.gain.value, now);
-    masterGain.gain.linearRampToValueAtTime(0, now + STOP_FADE);
-    await sleep(STOP_FADE * 1000 + 60);
-    masterGain.gain.value = parseFloat($('volume').value);
+  if (!session) return;
+  clearTimeout(session.timer);
+  session.worker?.terminate();
+  if (!session.node) {
+    session.gain?.disconnect();
+    return;
   }
-  await hardStop(); setStatus('Ready');
+  const disconnect = () => {
+    session.node.port.postMessage('stop');
+    session.node.port.close();
+    session.node.disconnect();
+    session.gain.disconnect();
+  };
+  if (!fade || !session.started || audioCtx.state !== 'running') {
+    disconnect();
+    return;
+  }
+  const now = audioCtx.currentTime;
+  const gain = session.gain.gain;
+  gain.cancelScheduledValues(now);
+  gain.setValueAtTime(gain.value, now);
+  gain.linearRampToValueAtTime(0, now + 0.18);
+  setTimeout(disconnect, 200);
 }
 
 async function startPlayback() {
-  const playbackRequestedAt = performance.now();
-  const playbackParams = getParams();
-  const playbackAnalytics = Object.freeze({
-    preset: analyticsPreset(playbackParams.preset),
-    texture: playbackParams.texture,
-  });
-  trackUsage('campana_play_requested', playbackAnalytics);
-  try {
-    await ensureAudio();
-  } catch (err) {
-    trackUsage('campana_audio_failed', {
-      stage: 'initial', reason: analyticsFailureReason(err),
-      preset: playbackAnalytics.preset, texture: playbackAnalytics.texture,
-    });
-    await hardStop(); isPlaying = false; setStatus('Error: ' + err.message, '');
-    return;
+  const requestedAt = performance.now();
+  if (!seedLocked) {
+    $('seedVal').value = Math.floor(Math.random() * 100000);
   }
-  // Set session seed: fixed (from input) or random (shown in input for reference)
-  if (seedLocked) {
-    sessionSeed = parseInt($('seedVal').value) || 42;
-  } else {
-    sessionSeed = Math.floor(Math.random() * 99999);
-    $('seedVal').value = sessionSeed;
-  }
-  playbackParams.seed_base = sessionSeed;
-  Object.freeze(playbackParams);
-  const token = ++playToken; isPlaying = true; isDirty = false;
-  const now = audioCtx.currentTime;
-  masterGain.gain.cancelScheduledValues(now);
-  masterGain.gain.setValueAtTime(0, now);
-  masterGain.gain.linearRampToValueAtTime(parseFloat($('volume').value), now + PLAY_FADE);
+  const playbackParams = Object.freeze(getParams());
+  const analytics = { preset: analyticsPreset(playbackParams.preset), texture: playbackParams.texture };
+  trackUsage('campana_play_requested', analytics);
+
+  const session = { started: false };
+  playback = session;
+  isDirty = false;
   updatePlayBtn();
-  setStatus('Generating first chunk…', 'loading');
-  try {
-    const first = await fetchChunk(0, FIRST_BEATS, playbackParams);
-    if (token !== playToken) return;
-    setStatus('Playing', 'playing');
-    streamLoop(first, token, playbackParams, playbackAnalytics).catch(async err => {
-      if (token !== playToken) return;
-      trackUsage('campana_audio_failed', {
-        stage: 'stream', reason: analyticsFailureReason(err),
-        preset: playbackAnalytics.preset, texture: playbackAnalytics.texture,
-      });
-      await hardStop(); setStatus('Error: ' + err.message, '');
-    });
-    trackUsage('campana_audio_started', {
-      preset: playbackAnalytics.preset,
-      texture: playbackAnalytics.texture,
-      latency: analyticsLatency(performance.now() - playbackRequestedAt),
-    });
-    scheduleListeningMilestones(token, playbackAnalytics.preset);
-  } catch (err) {
+  setStatus('Starting audio…', 'loading');
+
+  function fail(error) {
+    if (playback !== session) return;
     trackUsage('campana_audio_failed', {
-      stage: 'initial', reason: analyticsFailureReason(err),
-      preset: playbackAnalytics.preset, texture: playbackAnalytics.texture,
+      ...analytics,
+      stage: session.started ? 'stream' : 'initial',
+      reason: analyticsFailureReason(error),
     });
-    await hardStop(); isPlaying = false; setStatus('Error: ' + err.message, '');
+    stopPlayback(false);
+    setStatus('Audio error. ' + error.message);
+  }
+
+  session.timer = setTimeout(() => fail(Error('Audio timed out.')), 10000);
+  try {
+    if (!window.isSecureContext || !window.AudioWorkletNode) {
+      throw Error('Open Campana over HTTPS or localhost in a browser with AudioWorklet support.');
+    }
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = Number($('volume').value);
+      masterGain.connect(audioCtx.destination);
+    }
+    // Resume inside the click handler before awaiting module loading (iOS).
+    await audioCtx.resume();
+    if (playback !== session) return;
+
+    workletModule ??= audioCtx.audioWorklet.addModule(browserAudioAsset('live-processor.mjs'))
+      .catch(error => { workletModule = null; throw error; });
+    await workletModule;
+    if (playback !== session) return;
+
+    const worker = session.worker = new Worker(browserAudioAsset('live-worker.mjs'), { type: 'module' });
+    worker.onerror = event => fail(Error(event.message || 'The playback worker failed.'));
+    const gain = session.gain = audioCtx.createGain();
+    gain.connect(masterGain);
+    const node = session.node = new AudioWorkletNode(audioCtx, 'campana-live', {
+      numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2],
+    });
+    node.onprocessorerror = () => fail(Error('The audio processor stopped.'));
+    node.port.onmessage = ({ data: { time, notes } }) => {
+      if (playback !== session) return;
+      if (!session.started) {
+        clearTimeout(session.timer);
+        session.started = true;
+        setStatus('Playing', 'playing');
+        trackUsage('campana_audio_started', {
+          ...analytics,
+          latency: analyticsLatency(performance.now() - requestedAt),
+        });
+        scheduleListeningMilestones(session, analytics.preset);
+      }
+      if (!document.hidden && audioCtx.currentTime - time < 7) {
+        for (const note of notes) {
+          pendingNotes.push({
+            at: time + note.offset / audioCtx.sampleRate,
+            freq: note.frequency,
+            vel: note.velocity,
+          });
+        }
+      }
+    };
+    node.connect(gain);
+    const { port1, port2 } = new MessageChannel();
+    worker.postMessage({ port: port2, settings: playbackParams, rate: audioCtx.sampleRate }, [port2]);
+    node.port.postMessage(port1, [port1]);
+  } catch (error) {
+    fail(error);
   }
 }
 
-async function togglePlay() {
-  initAudioSync(); // iOS: must happen synchronously in the tap handler, before any await
-  if (isPlaying && isDirty) { await stopPlayback(); await startPlayback(); }
-  else if (isPlaying)        { await stopPlayback(); }
-  else                       { await startPlayback(); }
+function togglePlay() {
+  if (playback && !isDirty) stopPlayback();
+  else {
+    if (playback) stopPlayback();
+    startPlayback();
+  }
 }
 
 // ── Export ─────────────────────────────────────────────────────────────────
-async function exportWav() {
-  const minutes = exportDurMinutes || 1;
-  const fmt     = exportFormat || 'wav';
-  const exportParams = Object.freeze(getParams());
-  const exportAnalytics = Object.freeze({
-    preset: analyticsPreset(exportParams.preset),
-    format: fmt,
-    duration: analyticsExportDuration(minutes),
-  });
-  trackUsage('campana_export_started', exportAnalytics);
-  $('exportBtn').disabled = true;
-  setStatus('Starting render…', 'loading');
-  let exportStage = 'start';
-  try {
-    // 1. Start background render job — returns immediately with job_id
-    const startR = await fetch(apiUrl('/api/render'), {
-      method: 'POST', headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({ ...exportParams, export_minutes: minutes, export_format: fmt }),
-    });
-    if (!startR.ok) {
-      const txt = await startR.text().catch(() => startR.status);
-      throw new Error(`Server ${startR.status}: ${txt}`);
-    }
-    const { job_id } = await startR.json();
+let exportWorker = null;
 
-    // 2. Poll until done — deadline scales with duration
-    exportStage = 'render';
-    const deadline = Date.now() + Math.max(180_000, minutes * 60_000 * 3);
-    let status = 'pending', elapsed = 0;
-    while (status === 'pending') {
-      await sleep(2000);
-      elapsed += 2;
-      setStatus(`Rendering ${minutes} min ${fmt.toUpperCase()}… (${elapsed}s)`, 'loading');
-      if (Date.now() > deadline) throw new Error('timed out');
-      const sr = await fetch(apiUrl(`/api/render/${job_id}`));
-      const sj = await sr.json();
-      status = sj.status;
-      if (status === 'error') throw new Error(sj.error || 'server render error');
-    }
-
-    // 3. Download the finished file
-    exportStage = 'download';
-    setStatus('Downloading…', 'loading');
-    const dlR = await fetch(apiUrl(`/api/render/${job_id}/file`));
-    if (!dlR.ok) throw new Error(`Download failed: ${dlR.status}`);
-    const url = URL.createObjectURL(await dlR.blob());
-    const a = document.createElement('a'); a.href = url;
-    a.download = exportParams.preset + '.' + fmt; a.click(); URL.revokeObjectURL(url);
-    trackUsage('campana_export_completed', exportAnalytics);
-    setStatus('Downloaded ✓', 'playing');
-  } catch (e) {
-    trackUsage('campana_export_failed', { ...exportAnalytics, stage: exportStage });
-    setStatus('Export error: ' + e.message, '');
-  }
-  $('exportBtn').disabled = false;
+function finishExport(message) {
+  exportWorker?.terminate();
+  exportWorker = null;
+  $('exportLabel').textContent = 'Export';
+  $('exportStatus').textContent = message;
 }
 
-// ── Preset & key data (already in HTML; JS just needs the defaults) ─────────
-const PRESETS_LIST = [
-  { id:'sera',         name:'Sera',        default_bpm:45,  default_key:'D',  default_scale_mode:'minor',      default_reverb:0.82, default_decay:1.8,  default_texture:'church',  default_reverb_damping:0.55, default_reverb_width:0.9,  default_reverb_wet:0.45, default_delay_time:300, default_delay_feedback:0.35, default_delay_wet:0,    default_shimmer:0,    default_beating:0,    default_strike:0.4, default_attack_ms:0, default_humanize:0.15, default_density:1.0,  default_octave_spread:0,   default_base_octave:0,  default_time_scatter:0    },
-  { id:'tempio',       name:'Tempio',      default_bpm:35,  default_key:'G',  default_scale_mode:'dorian',     default_reverb:0.88, default_decay:2.2,  default_texture:'bowl',    default_reverb_damping:0.6,  default_reverb_width:0.95, default_reverb_wet:0.55, default_delay_time:420, default_delay_feedback:0.4,  default_delay_wet:0,    default_shimmer:0.1,  default_beating:0.45, default_strike:0,   default_attack_ms:8, default_humanize:0.25, default_density:1.0,  default_octave_spread:0,   default_base_octave:0,  default_time_scatter:0    },
-  { id:'cristallo',    name:'Cristallo',   default_bpm:60,  default_key:'Bb', default_scale_mode:'pentatonic', default_reverb:0.70, default_decay:1.2,  default_texture:'crystal', default_reverb_damping:0.25, default_reverb_width:0.95, default_reverb_wet:0.40, default_delay_time:275, default_delay_feedback:0.5,  default_delay_wet:0.25, default_shimmer:0.35, default_beating:0.2,  default_strike:0,   default_attack_ms:5, default_humanize:0.3,  default_density:0.9,  default_octave_spread:1.0, default_base_octave:1,  default_time_scatter:0.15 },
-  { id:'cattedrale',   name:'Cattedrale',  default_bpm:28,  default_key:'D',  default_scale_mode:'minor',      default_reverb:0.95, default_decay:2.5,  default_texture:'bronze',  default_reverb_damping:0.72, default_reverb_width:0.95, default_reverb_wet:0.58, default_delay_time:300, default_delay_feedback:0.35, default_delay_wet:0,    default_shimmer:0,    default_beating:0.22, default_strike:0.82,default_attack_ms:0, default_humanize:0.08, default_density:1.0,  default_octave_spread:0,   default_base_octave:0,  default_time_scatter:0    },
-  { id:'deriva',       name:'Deriva',      default_bpm:50,  default_key:'Eb', default_scale_mode:'minor',      default_reverb:0.78, default_decay:1.5,  default_texture:'crystal', default_reverb_damping:0.35, default_reverb_width:0.90, default_reverb_wet:0.42, default_delay_time:350, default_delay_feedback:0.55, default_delay_wet:0.28, default_shimmer:0.2,  default_beating:0.15, default_strike:0,   default_attack_ms:8, default_humanize:0.5,  default_density:0.85, default_octave_spread:1.5, default_base_octave:0,  default_time_scatter:0.65 },
-  { id:'notte',        name:'Notte',       default_bpm:40,  default_key:'F',  default_scale_mode:'minor',      default_reverb:0.85, default_decay:1.9,  default_texture:'tubular', default_reverb_damping:0.5,  default_reverb_width:0.85, default_reverb_wet:0.48, default_delay_time:480, default_delay_feedback:0.42, default_delay_wet:0.18, default_shimmer:0,    default_beating:0.35, default_strike:0.2, default_attack_ms:0, default_humanize:0.1,  default_density:0.9,  default_octave_spread:0,   default_base_octave:-1, default_time_scatter:0    },
-  { id:'festa',        name:'Festa',       default_bpm:104, default_key:'C',  default_scale_mode:'major',      default_reverb:0.38, default_decay:0.65, default_texture:'handbell',default_reverb_damping:0.48, default_reverb_width:0.76, default_reverb_wet:0.18, default_delay_time:175, default_delay_feedback:0.18, default_delay_wet:0.06, default_shimmer:0,    default_beating:0,    default_strike:0.42,default_attack_ms:0, default_humanize:0.10, default_density:1.0,  default_octave_spread:0,   default_base_octave:0,  default_time_scatter:0    },
-  { id:'aurora',       name:'Aurora',      default_bpm:45,  default_key:'D',  default_scale_mode:'whole_tone', default_reverb:0.80, default_decay:1.6,  default_texture:'crystal', default_reverb_damping:0.20, default_reverb_width:0.98, default_reverb_wet:0.50, default_delay_time:320, default_delay_feedback:0.52, default_delay_wet:0.30, default_shimmer:0.40, default_beating:0.08, default_strike:0,   default_attack_ms:8, default_humanize:0.20, default_density:0.95, default_octave_spread:0.8, default_base_octave:0,  default_time_scatter:0.10 },
-];
+function renderExport() {
+  if (exportWorker) return;
+  const minutes = exportDurMinutes;
+  const format = exportFormat;
+  const exportParams = Object.freeze(getParams());
+  const analytics = {
+    preset: analyticsPreset(exportParams.preset),
+    format,
+    duration: analyticsExportDuration(minutes),
+  };
+  trackUsage('campana_export_started', analytics);
+  $('exportStatus').textContent = 'Preparing ' + format.toUpperCase() + '…';
+  let stage = 'start';
+  function fail(error) {
+    trackUsage('campana_export_failed', { ...analytics, stage });
+    finishExport('Export error. ' + error.message);
+  }
+  try {
+    const worker = exportWorker = new Worker(browserAudioAsset('export-worker.mjs'), { type: 'module' });
+    $('exportLabel').textContent = 'Cancel export';
+    worker.onerror = event => {
+      if (exportWorker === worker) fail(Error(event.message || 'The export worker failed.'));
+    };
+    worker.onmessage = ({ data }) => {
+      if (exportWorker !== worker) return;
+      if (data.error) {
+        fail(Error(data.error));
+      } else if (data.file) {
+        stage = 'download';
+        try {
+          const url = URL.createObjectURL(data.file);
+          // Keep the Blob URL alive while the browser starts saving it.
+          setTimeout(() => URL.revokeObjectURL(url), 30000);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = exportParams.preset + '.' + format;
+          document.body.append(link);
+          link.click();
+          link.remove();
+          trackUsage('campana_export_completed', analytics);
+          finishExport('Download ready');
+        } catch (error) {
+          fail(error);
+        }
+      } else {
+        $('exportStatus').textContent = 'Rendering ' + format.toUpperCase() + '… ' + data.progress + '%';
+      }
+    };
+    stage = 'render';
+    worker.postMessage({ settings: exportParams, minutes, format });
+  } catch (error) {
+    fail(error);
+  }
+}
+
+window.addEventListener('pagehide', () => {
+  stopPlayback(false);
+  finishExport('');
+});
 
 function _setSlider(id, val, displayFn) {
   const el = document.getElementById(id);
@@ -1713,12 +1523,22 @@ function selectPreset(id) {
   markDirty();
 }
 
-PRESETS_LIST.forEach(p => { presetDefs[p.id] = p; });
 selectPreset('sera');
 
-// Mark dirty on any control change while playing
-document.querySelector('.inner').addEventListener('input',  markDirty);
-document.querySelector('.inner').addEventListener('change', markDirty);
+// Inline controls use these module functions as their handlers.
+Object.assign(window, {
+  openInfo, closeInfo, closeInfoOnBg, openSettings, closeSettings, closeSettingsOnBg,
+  openExportModal, closeExportModal, closeExportOnBg, selectDur, selectFmt, startExport,
+  applyTheme, setTab, setTexture, setOctave, upPct, upMs, upFx, setVolume, toggleSeedLock,
+  togglePlay, selectPreset,
+});
+
+for (const name of ['input', 'change']) {
+  document.querySelector('.inner').addEventListener(name, event => {
+    if (event.target.id !== 'volume') markDirty();
+  });
+}
+$('seedVal').addEventListener('input', markDirty);
 </script>
 </body>
 </html>

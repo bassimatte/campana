@@ -4,51 +4,44 @@ A browser-based bell synthesizer with additive synthesis, Freeverb reverb, stere
 
 ![Campana UI](screenshots/main%20ui.png)
 
-Production API: https://campana-production.up.railway.app/
+[Play Campana on GitHub Pages](https://bassimatte.github.io/campana/)
 
 ## Features
-- 6 bell textures: Tubular, Church, Singing Bowl, Crystal, Bronze, Handbell
-- Preset-specific generative grammars, including monumental tolling and agile carillon patterns
-- Freeverb global reverb (8 comb + 4 allpass)
-- Stereo feedback delay with ping-pong
-- Time scatter: float notes freely off the beat grid
-- Octave spread, humanize, density controls
-- Gapless chunk streaming via Web Audio API
-- Dark / light theme
 
-## Run
+- Eight presets and six additive bell textures
+- Preset-specific generative patterns, from sparse bronze tolls to agile carillon arpeggios
+- Freeverb, stereo feedback delay, and octave-up shimmer
+- Key, scale, octave spread, humanize, density, time scatter, and repeatable browser seeds
+- Continuous playback and 30-second to four-minute WAV, FLAC, and MP3 exports in 48 kHz stereo
+- Dark and light themes
+
+## Run the web app locally
+
+```sh
+python -m http.server 3000 --directory docs
+```
+
+Open [Campana on localhost](http://localhost:3000/). Use HTTPS or localhost for the AudioWorklet. The browser loads static assets from `docs/`. A Web Worker renders continuous audio, an AudioWorklet plays it, and a separate worker renders and encodes downloads in blocks. FLAC and MP3 load their WebAssembly encoders on demand.
+
+The web player and exports share a seeded renderer. Seeds reproduce browser takes with the same settings. The Python engine uses a different random generator, so an existing Python seed yields a different take in the browser.
+
+## Python CLI and legacy API
+
 ```sh
 pip install -r requirements.txt
+python main.py --list
 python main.py --gui
 ```
-Then open http://127.0.0.1:8081
 
-## Deploy
+The Python launcher serves the same static app at [127.0.0.1:8081](http://127.0.0.1:8081/). Python rendering remains available through the CLI and the legacy FastAPI endpoints.
 
-Campana deploys on Railway using the repository `Dockerfile`. Railway injects
-the `PORT` environment variable; the container falls back to port `10000` for
-local Docker runs.
+## Publish and maintain
 
-### Export resource controls
+GitHub Pages serves the `docs/` folder. Once the browser version is live, the web app can run with the Railway service stopped. Check for direct users of the legacy API before retiring that service. The repository's Dockerfile and Railway configuration still support those clients if needed.
 
-Background exports are rendered and converted through temporary files rather
-than retained as encoded byte strings in process memory. Completed, failed, and
-abandoned jobs expire automatically, downloaded files are deleted after the
-response finishes, and concurrent rendering is limited independently from the
-total job-record safeguard.
+When editing the Python preset defaults, grammars, scales, keys, or bell partials, regenerate `docs/browser-audio/catalog.mjs` with `python sync_browser_catalog.py`. Run `python -m unittest discover` and `node --test test_browser_audio.mjs` to check the port.
 
-The defaults can be tuned with Railway environment variables:
-
-| Variable | Default | Purpose |
-|---|---:|---|
-| `CAMPANA_PREVIEW_MAX_CONCURRENT` | `1` | Maximum simultaneous preview syntheses |
-| `CAMPANA_RENDER_MAX_CONCURRENT` | `2` | Maximum simultaneous export renders |
-| `CAMPANA_RENDER_JOB_TTL` | `600` | Job and temporary-file lifetime in seconds |
-| `CAMPANA_RENDER_CLEANUP_INTERVAL` | `30` | Periodic cleanup interval in seconds |
-| `CAMPANA_RENDER_JOBS_MAX` | `20` | Maximum retained job records |
-
-When render capacity is reached, `/api/render` returns HTTP `429` with a
-`Retry-After` header instead of starting another memory-intensive worker.
+The bundled FLAC and MP3 encoders are the same versions used by Mantice. See the [codec notices](docs/browser-audio/codecs/NOTICES.txt) for source and license information.
 
 ## Analytics
 

@@ -101,11 +101,19 @@ class PreviewResourceTests(unittest.TestCase):
 
         trim.assert_called_once_with()
 
-    def test_both_frontends_retry_transient_preview_network_errors(self):
-        for relative_path in ("docs/index.html", "engine/static/index.html"):
-            source = (ROOT / relative_path).read_text()
-            self.assertIn("for (let attempt = 0; attempt < 3; attempt++)", source)
-            self.assertIn("if (attempt === 2) throw err", source)
+    def test_local_gui_serves_the_static_browser_app(self):
+        page = ROOT / "docs" / "index.html"
+        self.assertEqual(Path(web_server.index().path), page)
+        self.assertEqual(Path(web_server.favicon().path), page.with_name("favicon.png"))
+        assets = next(route for route in web_server.app.routes if route.path == "/browser-audio")
+        for filename in ("live-worker.mjs", "live-processor.mjs", "export-worker.mjs", "codecs/mp3.wasm"):
+            _, stat = assets.app.lookup_path(filename)
+            self.assertIsNotNone(stat, filename)
+
+        source = page.read_text(encoding="utf-8")
+        self.assertNotIn("up.railway.app", source)
+        self.assertNotIn("/api/preview", source)
+        self.assertNotIn("/api/render", source)
 
 
 if __name__ == "__main__":

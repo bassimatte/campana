@@ -1,12 +1,14 @@
+import json
 import re
 import unittest
 from pathlib import Path
 
 import numpy as np
 
-from engine.presets import PRESETS, resolve_preset_id
+from engine.presets import KEYS, PRESETS, resolve_preset_id
 from engine.synth import (
     BELL_TEXTURES,
+    SCALES,
     _strike_variation_seed,
     bell_tone,
     generate_bell_events,
@@ -17,16 +19,11 @@ from engine.web_server import _parse_render_params
 class PresetIdentityTests(unittest.TestCase):
     def test_every_preset_default_bpm_is_available_in_the_interface(self):
         expected = {str(preset["default_bpm"]) for preset in PRESETS.values()}
-        for path in ("engine/static/index.html", "docs/index.html"):
-            html = Path(path).read_text(encoding="utf-8-sig")
-            select = re.search(
-                r'<select id="bpmSelect">(.*?)</select>', html, re.DOTALL
-            )
-            self.assertIsNotNone(select)
-            available = set(
-                re.findall(r'<option value="([^"]+)"', select.group(1))
-            )
-            self.assertEqual(expected - available, set(), path)
+        html = Path("docs/index.html").read_text(encoding="utf-8")
+        select = re.search(r'<select id="bpmSelect">(.*?)</select>', html, re.DOTALL)
+        self.assertIsNotNone(select)
+        available = set(re.findall(r'<option value="([^"]+)"', select.group(1)))
+        self.assertEqual(expected - available, set())
 
     def test_festa_is_canonical_and_giardino_is_only_an_alias(self):
         self.assertIn("festa", PRESETS)
@@ -35,14 +32,11 @@ class PresetIdentityTests(unittest.TestCase):
         self.assertEqual(resolve_preset_id("giardino"), "festa")
         self.assertEqual(_parse_render_params({"preset": "giardino"})["preset_id"], "festa")
 
-        for path in ("engine/static/index.html", "docs/index.html"):
-            html = Path(path).read_text(encoding="utf-8-sig")
-            self.assertIn("selectPreset('festa')", html)
-            self.assertNotIn("selectPreset('giardino')", html)
-            self.assertIn("id:'festa'", html)
-            self.assertNotIn("id:'giardino'", html)
-            self.assertIn('data-val="bronze"', html)
-            self.assertIn('data-val="handbell"', html)
+        html = Path("docs/index.html").read_text(encoding="utf-8")
+        self.assertIn("selectPreset('festa')", html)
+        self.assertNotIn("selectPreset('giardino')", html)
+        self.assertIn('data-val="bronze"', html)
+        self.assertIn('data-val="handbell"', html)
 
     def test_pair_uses_dedicated_generators_and_textures(self):
         cattedrale = PRESETS["cattedrale"]
@@ -54,6 +48,24 @@ class PresetIdentityTests(unittest.TestCase):
         self.assertGreater(len(BELL_TEXTURES["bronze"]), 5)
         self.assertGreater(len(BELL_TEXTURES["handbell"]), 5)
         self.assertLess(BELL_TEXTURES["bronze"][0][0], 1.0)
+
+    def test_browser_preset_and_partial_tables_match_python(self):
+        source = Path("docs/browser-audio/catalog.mjs").read_text(encoding="utf-8")
+        for name, table in (
+            ("presets", {
+                key: {
+                    field: value
+                    for field, value in preset.items()
+                    if field.startswith("default_") or field == "gen_params"
+                }
+                for key, preset in PRESETS.items()
+            }),
+            ("textures", BELL_TEXTURES),
+            ("scales", SCALES),
+            ("keys", KEYS),
+        ):
+            body = source.split(f"export const {name} = ", 1)[1].split(";\n", 1)[0]
+            self.assertEqual(json.loads(body), json.loads(json.dumps(table)), name)
 
     def test_specialized_generators_are_deterministic(self):
         for preset_id in ("cattedrale", "festa"):

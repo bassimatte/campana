@@ -9,4 +9,3 @@ dist/
 build/
 *.wav
 server_err.log
-engine/static/_check.js

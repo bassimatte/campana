@@ -35,8 +35,8 @@ session replay or heatmaps for Campana.
 | Event | Meaning | Allowed properties |
 |---|---|---|
 | `campana_play_requested` | The visitor requested playback | `preset`, `texture` |
-| `campana_audio_started` | The first audio chunk was decoded and scheduled | `preset`, `texture`, latency bucket |
-| `campana_audio_failed` | Initial playback or continued streaming failed | `stage`, coarse `reason`, `preset`, `texture` |
+| `campana_audio_started` | The AudioWorklet began playing the locally generated stream | `preset`, `texture`, latency bucket |
+| `campana_audio_failed` | Browser playback could not start or continue | `stage`, coarse `reason`, `preset`, `texture` |
 | `campana_listening_reached` | Active playback reached 30 seconds, 2 minutes, or 5 minutes | `preset`, `duration` |
 | `campana_export_started` | The visitor started an export render | `preset`, `format`, `duration` |
 | `campana_export_completed` | The rendered download was prepared successfully | `preset`, `format`, `duration` |
