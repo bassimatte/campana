@@ -1,0 +1,7 @@
+---
+layout: null
+---
+{
+  "dsn": "",
+  "sha": "{{ site.github.build_revision }}"
+}
