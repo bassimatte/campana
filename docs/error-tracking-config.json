@@ -2,6 +2,6 @@
 layout: null
 ---
 {
-  "dsn": "",
+  "dsn": "https://d7810faef6e8b94042f07616472e8866@o4512627276316672.ingest.de.sentry.io/4512633163219024",
   "sha": "{{ site.github.build_revision }}"
 }
