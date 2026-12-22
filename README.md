@@ -1,56 +1,36 @@
-# Campana
+# CAMPANA — Eight Bell Worlds
 
-A browser-based bell synthesizer with additive synthesis, Freeverb reverb, stereo delay, and gapless streaming.
+**A free generative bell synthesizer for continuously evolving ambient soundscapes.**
 
-![Campana UI](screenshots/main%20ui.png)
+Campana recomposes the character of ringing metal, glass and singing bowls into evolving musical patterns. Each bell strike is synthesized from inharmonic partials rather than a fixed recording.
 
-[Play Campana on GitHub Pages](https://bassimatte.github.io/campana/)
+[**Play Campana online**](https://bassimatte.github.io/campana/) · [**Explore more instruments**](https://bassimatte.github.io/) · [**Sound work on Freesound**](https://freesound.org/people/bassimat/)
 
-## Features
+[![Campana playing the Tempio preset with its tone controls](screenshots/campana-readme.jpg)](https://bassimatte.github.io/campana/)
 
-- Eight presets and six additive bell textures
-- Preset-specific generative patterns, from sparse bronze tolls to agile carillon arpeggios
-- Freeverb, stereo feedback delay, and octave-up shimmer
-- Key, scale, octave spread, humanize, density, time scatter, and repeatable browser seeds
-- Continuous playback and 30-second to four-minute WAV, FLAC, and MP3 exports in 48 kHz stereo
-- Dark and light themes
+## Explore sound
 
-## Run the web app locally
+- **Eight worlds, six bell textures:** from gentle singing bowls and crystal to bronze, church bells, tubular bells and handbells.
+- **Tone:** sculpt beating, strike, attack and decay.
+- **Space and rhythm:** adjust reverb, delay, shimmer, key, scale, density and timing.
+- **Continuous browser playback:** explore new combinations or lock a seed to recreate a browser take with the same settings.
+- **Export and reuse:** save stereo WAV, FLAC or MP3 at 48 kHz, from 30 seconds to four minutes.
 
-```sh
-python -m http.server 3000 --directory docs
-```
+## Start here
 
-Open [Campana on localhost](http://localhost:3000/). Use HTTPS or localhost for the AudioWorklet. The browser loads static assets from `docs/`. A Web Worker renders continuous audio, an AudioWorklet plays it, and a separate worker renders and encodes downloads in blocks. FLAC and MP3 load their WebAssembly encoders on demand.
+1. Open the [web instrument](https://bassimatte.github.io/campana/). No installation required.
+2. Select a world such as **Tempio** or **Cristallo** and press **Play**.
+3. Shape Tone, Space and Rhythm, then use **Export** to save your sound.
 
-The web player and exports share a seeded renderer. Seeds reproduce browser takes with the same settings. The Python engine uses a different random generator, so an existing Python seed yields a different take in the browser.
+## Documentation
 
-## Python CLI and legacy API
+- [Technical reference](documentation/Campana_Technical_Reference.md): Local browser setup, seeded synthesis, Python CLI, maintenance, deployment and analytics.
+- [Analytics documentation](ANALYTICS.md)
 
-```sh
-pip install -r requirements.txt
-python main.py --list
-python main.py --gui
-```
-
-The Python launcher serves the same static app at [127.0.0.1:8081](http://127.0.0.1:8081/). Python rendering remains available through the CLI and the legacy FastAPI endpoints.
-
-## Publish and maintain
-
-GitHub Pages serves the `docs/` folder. Once the browser version is live, the web app can run with the Railway service stopped. Check for direct users of the legacy API before retiring that service. The repository's Dockerfile and Railway configuration still support those clients if needed.
-
-When editing the Python preset defaults, grammars, scales, keys, or bell partials, regenerate `docs/browser-audio/catalog.mjs` with `python sync_browser_catalog.py`. Run `python -m unittest discover` and `node --test test_browser_audio.mjs` to check the port.
-
-The bundled FLAC and MP3 encoders are the same versions used by Mantice. See the [codec notices](docs/browser-audio/codecs/NOTICES.txt) for source and license information.
-
-## Analytics
-
-The canonical GitHub Pages app supports privacy-safe Umami product analytics.
-See [ANALYTICS.md](ANALYTICS.md) for the event schema, privacy controls, and
-Sentry error reporting setup.
-
-## Software license
+## License
 
 Matteo Bassi's original software code is licensed under the [Bassimat Software License](LICENSE). It permits free personal and professional use, modification for your own use, non-commercial sharing under the stated conditions, and commercial use of your own original creative output. Commercial redistribution or incorporation of the covered software into a commercial software product or service requires prior written permission. Existing rights and separately licensed components are unaffected.
 
 The bundled audio codecs retain their upstream terms; see [codec notices](docs/browser-audio/codecs/NOTICES.txt).
+
+Created by [Matteo Bassi](https://bassimatte.github.io/) · [Freesound](https://freesound.org/people/bassimat/)
