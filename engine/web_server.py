@@ -592,6 +592,11 @@ def favicon():
     )
 
 
+@app.get("/LICENSE.txt", include_in_schema=False)
+def software_license():
+    return FileResponse(_STATIC_DIR / "LICENSE.txt", media_type="text/plain")
+
+
 @app.get("/")
 def index():
     return FileResponse(

@@ -1,0 +1,30 @@
+Bassimat Software License
+Version 1.1
+
+Copyright © 2026 Matteo Bassi (bassimat).
+
+Scope
+
+This license covers Matteo Bassi's original software identified as covered in the project or distribution. It applies to source and compiled forms, including covered code in modified versions. For a collection, consult the device scope supplied with it. Separate terms govern third-party components, contributions and separately licensed assets. Earlier grants and rights under mandatory law remain unaffected.
+
+Creative and professional use
+
+You may run the software free of charge for personal, educational, artistic and professional purposes. You may inspect and modify available source code for your own use. This license does not promise access to unpublished source.
+
+You may make, publish, perform and sell your own original audio, MIDI, video and other creative work without royalties or mandatory credit to Bassimat. This includes client work, paid performances and teaching with the software. Rights in recordings, artwork, presets, models or other material incorporated into your work still apply. Check the project credits before sharing. Permission to release your work does not by itself grant permission to extract or redistribute raw assets, including as a sample pack.
+
+Noncommercial sharing
+
+You may share unmodified and modified copies for noncommercial purposes if you retain the copyright and license notices, include these terms, credit Matteo Bassi, link to the original project, clearly mark modifications and keep the covered code under these same terms. Noncommercial means the distribution or service is not primarily intended for commercial advantage or monetary compensation. Optional donations without privileged access do not by themselves make sharing commercial.
+
+Commercial distribution and services
+
+Obtain prior written permission from Matteo Bassi to sell or commercially license the software or its derivatives, charge for access, bundle them with a paid product or course, or incorporate them in a commercial software product or service. This includes paid hosting, ad-funded services operated for commercial gain, and commercial distribution under another name or as a white-label product. Changing the interface, removing branding or providing credit does not waive this requirement.
+
+Brand and permissions
+
+You may credit Bassimat and describe the origin of the software. No permission is granted to use the Bassimat name, logos or visual identity as your own or imply endorsement. For commercial permissions contact Matteo Bassi through https://bassimatte.github.io/#contact.
+
+Warranty and liability
+
+The software is provided as is, without warranties. To the extent permitted by applicable law, the copyright holder is not liable for damage arising from use of the software. Nothing here excludes liability that cannot lawfully be excluded or limits mandatory consumer rights. All rights not expressly granted are reserved.
