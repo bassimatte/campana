@@ -40,3 +40,7 @@ Matteo Bassi's original software code is licensed under the [Bassimat Software L
 The bundled audio codecs retain their upstream terms; see [codec notices](docs/browser-audio/codecs/NOTICES.txt).
 
 Created by [Matteo Bassi](https://bassimatte.github.io/) · [Freesound](https://freesound.org/people/bassimat/)
+
+## Listening guides and FAQs
+
+- [Campana · Browser](https://bassimatte.github.io/guides/campana/)

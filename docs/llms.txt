@@ -10,3 +10,8 @@
 - [carillon generator](https://bassimatte.github.io/campana/carillon-generator/)
 - [Source and usage terms](https://github.com/bassimatte/campana)
 - [Other instruments](https://bassimatte.github.io/)
+
+## Guided exercises
+
+- [Campana · Browser](https://bassimatte.github.io/guides/campana/)
+- [Frequently asked questions](https://bassimatte.github.io/guides/campana/faq/)
