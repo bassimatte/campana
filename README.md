@@ -22,6 +22,12 @@ Campana recomposes the character of ringing metal, glass and singing bowls into 
 2. Select a world such as **Tempio** or **Cristallo** and press **Play**.
 3. Shape Tone, Space and Rhythm, then use **Export** to save your sound.
 
+## Sound recipes
+
+- [Singing bowl generator](https://bassimatte.github.io/campana/singing-bowl-generator/) with Tempio
+- [Church bell generator](https://bassimatte.github.io/campana/church-bell-generator/) with Sera and Cattedrale
+- [Carillon generator](https://bassimatte.github.io/campana/carillon-generator/) with Festa
+
 ## Documentation
 
 - [Technical reference](documentation/Campana_Technical_Reference.md): Local browser setup, seeded synthesis, Python CLI, maintenance, deployment and analytics.

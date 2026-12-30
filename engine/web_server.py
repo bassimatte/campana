@@ -248,6 +248,8 @@ def _convert_audio_file(wav_path: Path, fmt: str) -> tuple:
 
 app = FastAPI(title="Bells Generator", version="1.0", lifespan=_app_lifespan)
 app.mount("/browser-audio", StaticFiles(directory=_STATIC_DIR / "browser-audio"), name="browser-audio")
+for directory in ("recipes", "singing-bowl-generator", "church-bell-generator", "carillon-generator"):
+    app.mount(f"/{directory}", StaticFiles(directory=_STATIC_DIR / directory, html=True), name=directory)
 
 app.add_middleware(
     CORSMiddleware,

@@ -39,6 +39,8 @@ GitHub Pages serves the `docs/` folder. Once the browser version is live, the we
 
 When editing the Python preset defaults, grammars, scales, keys, or bell partials, regenerate `docs/browser-audio/catalog.mjs` with `python sync_browser_catalog.py`. Run `python -m unittest discover` and `node --test test_browser_audio.mjs` to check the port.
 
+The recipe demos are Campana's 30-second MP3 exports with their decay tails. To refresh one, open its recipe link and export again with the linked seed and preset defaults. With Playwright and Chromium installed, run `python test_recipe_pages_browser.py http://localhost:3000/` against the local static server to check that each link still recreates its demo.
+
 The bundled FLAC and MP3 encoders are the same versions used by Mantice. See the [codec notices](../docs/browser-audio/codecs/NOTICES.txt) for source and license information.
 
 ## Analytics

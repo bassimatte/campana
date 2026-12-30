@@ -1,0 +1,152 @@
+:root {
+  color-scheme: light;
+  --bg: #edeae3;
+  --card: #faf8f4;
+  --text: #1c1814;
+  --muted: #62594f;
+  --border: #d3c9bd;
+  --accent: #855307;
+  --button-text: #fffaf0;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #181410;
+    --card: #211a15;
+    --text: #f0e7dc;
+    --muted: #c1b2a1;
+    --border: #554639;
+    --accent: #efb85f;
+    --button-text: #211606;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  width: min(940px, calc(100% - 40px));
+  margin: 0 auto;
+  background: var(--bg);
+  color: var(--text);
+  font: 1rem/1.65 system-ui, sans-serif;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 0.18em;
+}
+
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.site-header,
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px 24px;
+  padding: 20px 0;
+}
+
+.site-header { border-bottom: 1px solid var(--border); }
+.site-footer { border-top: 1px solid var(--border); }
+
+.brand {
+  color: var(--text);
+  font-size: 1.25rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+main { padding: clamp(32px, 6vw, 64px) 0; }
+
+h1, h2, p { margin: 0; }
+
+h1 {
+  font-size: clamp(2.1rem, 5vw, 3.75rem);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+}
+
+.intro {
+  max-width: 62ch;
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+
+.takes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+  margin: 32px 0;
+}
+
+.take {
+  margin: 0;
+  padding: clamp(16px, 3vw, 26px);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--card);
+}
+
+h2 {
+  font-size: 1.3rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.take p { margin-top: 8px; }
+
+.settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 18px 0;
+}
+
+.settings dt {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.settings dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+audio {
+  display: block;
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+.try-preset {
+  display: inline-block;
+  padding: 9px 16px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--button-text);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.steps { max-width: 68ch; }
+
+.steps p { margin-top: 10px; }
+
+.recipe-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+
+.recipe-nav [aria-current="page"] {
+  color: var(--text);
+  font-weight: 600;
+}

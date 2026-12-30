@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Carillon Generator | Campana</title>
+  <meta name="description" content="Make generative carillon music in your browser. Listen to Campana's Festa preset, open the demo seed, and export bright C-major handbell patterns.">
+  <link rel="canonical" href="https://bassimatte.github.io/campana/carillon-generator/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Carillon Generator | Campana">
+  <meta property="og:description" content="Listen to Festa and generate bright C-major handbell patterns in your browser.">
+  <meta property="og:url" content="https://bassimatte.github.io/campana/carillon-generator/">
+  <meta property="og:image" content="https://bassimatte.github.io/campana/social-card.png">
+  <link rel="icon" type="image/png" href="../favicon.png">
+  <link rel="stylesheet" href="../recipes/recipes.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../">Campana</a>
+    <a href="../">Open the synthesizer</a>
+  </header>
+  <main>
+    <h1>Carillon generator</h1>
+    <p class="intro">Make bright, interlocking handbell patterns with Campana. Festa builds brisk phrases around a C-major progression and varies the note order as it plays.</p>
+
+    <div class="takes">
+      <figure class="take">
+        <figcaption>
+          <h2>Festa</h2>
+          <p id="festa-description">Quick handbell arpeggios over a lower bell part. A short room tail keeps the rhythmic pattern clear.</p>
+          <dl class="settings">
+            <div><dt>Texture</dt><dd>Handbell</dd></div>
+            <div><dt>Key and scale</dt><dd>C major</dd></div>
+            <div><dt>Tempo</dt><dd>104 BPM</dd></div>
+            <div><dt>Seed</dt><dd>10401</dd></div>
+          </dl>
+        </figcaption>
+        <audio controls preload="none" src="../recipes/festa.mp3" aria-label="Listen to Festa" aria-describedby="festa-description"></audio>
+        <a class="try-preset" href="../?preset=festa&amp;seed=10401">Try Festa</a>
+      </figure>
+    </div>
+
+    <section class="steps" aria-labelledby="festa-steps">
+      <h2>Shape the carillon pattern</h2>
+      <p>Open Festa and press Play. Try a slower BPM in Rhythm to hear how the voices fit together. Reduce Density to leave more space, or shorten Decay in Tone to sharpen the rhythm. Press Apply changes after adjusting the controls during playback.</p>
+      <p>To recreate the demo, keep the preset defaults and the linked seed, then select 30 s and MP3 under Export. Campana includes the decay tail after the last strike.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <nav class="recipe-nav" aria-label="Sound recipes">
+      <a href="../singing-bowl-generator/">Singing bowls</a>
+      <a href="../church-bell-generator/">Church bells</a>
+      <a href="./" aria-current="page">Carillon</a>
+    </nav>
+    <a href="https://bassimatte.github.io/">Matteo Bassi</a>
+  </footer>
+</body>
+</html>

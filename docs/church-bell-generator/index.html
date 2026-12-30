@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Church Bell Generator | Campana</title>
+  <meta name="description" content="Generate church bell soundscapes in Campana. Hear Sera's warm dusk bells and Cattedrale's slow bronze tolls, then open either preset in your browser.">
+  <link rel="canonical" href="https://bassimatte.github.io/campana/church-bell-generator/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Church Bell Generator | Campana">
+  <meta property="og:description" content="Hear Sera's warm dusk bells and Cattedrale's slow bronze tolls.">
+  <meta property="og:url" content="https://bassimatte.github.io/campana/church-bell-generator/">
+  <meta property="og:image" content="https://bassimatte.github.io/campana/social-card.png">
+  <link rel="icon" type="image/png" href="../favicon.png">
+  <link rel="stylesheet" href="../recipes/recipes.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../">Campana</a>
+    <a href="../">Open the synthesizer</a>
+  </header>
+  <main>
+    <h1>Church bell generator</h1>
+    <p class="intro">Generate church bells in your browser. Sera evokes a warm dusk peal, and Cattedrale leaves long spaces between heavy bronze tolls. Both presets are in D minor.</p>
+
+    <div class="takes">
+      <figure class="take">
+        <figcaption>
+          <h2>Sera</h2>
+          <p id="sera-description">A warm church-bell texture with a moving upper voice and occasional low notes under the peal.</p>
+          <dl class="settings">
+            <div><dt>Texture</dt><dd>Church bell</dd></div>
+            <div><dt>Key and scale</dt><dd>D minor</dd></div>
+            <div><dt>Tempo</dt><dd>45 BPM</dd></div>
+            <div><dt>Seed</dt><dd>4501</dd></div>
+          </dl>
+        </figcaption>
+        <audio controls preload="none" src="../recipes/sera.mp3" aria-label="Listen to Sera" aria-describedby="sera-description"></audio>
+        <a class="try-preset" href="../?preset=sera&amp;seed=4501">Try Sera</a>
+      </figure>
+
+      <figure class="take">
+        <figcaption>
+          <h2>Cattedrale</h2>
+          <p id="cattedrale-description">A clapper strike sets off low bronze partials. The tail has room to fade before the next toll.</p>
+          <dl class="settings">
+            <div><dt>Texture</dt><dd>Bronze</dd></div>
+            <div><dt>Key and scale</dt><dd>D minor</dd></div>
+            <div><dt>Tempo</dt><dd>28 BPM</dd></div>
+            <div><dt>Seed</dt><dd>2801</dd></div>
+          </dl>
+        </figcaption>
+        <audio controls preload="none" src="../recipes/cattedrale.mp3" aria-label="Listen to Cattedrale" aria-describedby="cattedrale-description"></audio>
+        <a class="try-preset" href="../?preset=cattedrale&amp;seed=2801">Try Cattedrale</a>
+      </figure>
+    </div>
+
+    <section class="steps" aria-labelledby="church-steps">
+      <h2>Shape the tolls</h2>
+      <p>Choose either preset and press Play. In Tone, adjust Strike for a sharper or softer clapper, and use Decay to change how long the metal rings. Raise Room in Space for a longer reverb tail.</p>
+      <p>To recreate either demo, keep its preset defaults and linked seed, then select 30 s and MP3 under Export. Campana includes the decay tail after the last strike.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <nav class="recipe-nav" aria-label="Sound recipes">
+      <a href="../singing-bowl-generator/">Singing bowls</a>
+      <a href="./" aria-current="page">Church bells</a>
+      <a href="../carillon-generator/">Carillon</a>
+    </nav>
+    <a href="https://bassimatte.github.io/">Matteo Bassi</a>
+  </footer>
+</body>
+</html>

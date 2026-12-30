@@ -403,6 +403,14 @@
     }
     .about-campana-links a:hover,
     .about-campana-links a:focus-visible { color: var(--accent); }
+    .recipe-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      margin: 0 0 22px;
+      font-size: 12px;
+    }
+    .recipe-links a { color: var(--text); text-underline-offset: 3px; }
     @media (max-width: 520px) {
       body { row-gap: 28px; }
       .about-campana { padding: 28px 4px 0; }
@@ -731,7 +739,7 @@
       </svg>
     </button>
     <div class="seed-group">
-      <button class="seed-toggle" id="seedToggle" onclick="toggleSeedLock()" title="Random seed — click to lock">🎲</button>
+      <button class="seed-toggle" id="seedToggle" onclick="toggleSeedLock()" aria-label="Lock seed" aria-pressed="false" title="Random seed — click to lock">🎲</button>
       <input type="number" id="seedVal" class="seed-input" value="42" min="0" max="99999" step="1" disabled title="Seed value">
     </div>
     <div class="transport-info">
@@ -761,6 +769,13 @@
 
     <h3>What you can use it for</h3>
     <p>Use Campana for ambient composition, installations, meditation, cinematic atmospheres and experimental sound design. Shape the tone, space and rhythm, then export the resulting performance as an audio file.</p>
+
+    <h3>Sound recipes</h3>
+    <nav class="recipe-links" aria-label="Sound recipes">
+      <a href="./singing-bowl-generator/">Singing bowls</a>
+      <a href="./church-bell-generator/">Church bells</a>
+      <a href="./carillon-generator/">Carillon</a>
+    </nav>
 
     <div class="about-campana-links">
       <a href="https://github.com/bassimatte/campana" target="_blank" rel="noopener">View source ↗</a>
@@ -1131,6 +1146,7 @@ function toggleSeedLock() {
   const btn = document.getElementById('seedToggle');
   const inp = document.getElementById('seedVal');
   btn.classList.toggle('locked', seedLocked);
+  btn.setAttribute('aria-pressed', String(seedLocked));
   btn.title = seedLocked ? 'Fixed seed — click to randomize' : 'Random seed — click to lock';
   btn.textContent = seedLocked ? '🔒' : '🎲';
   inp.disabled = !seedLocked;
@@ -1565,7 +1581,15 @@ function selectPreset(id) {
   markDirty();
 }
 
-selectPreset('sera');
+const recipeLink = new URLSearchParams(location.search);
+const linkedPreset = recipeLink.get('preset');
+const hasLinkedPreset = Object.hasOwn(presetDefs, linkedPreset);
+selectPreset(hasLinkedPreset ? linkedPreset : 'sera');
+const linkedSeed = recipeLink.get('seed');
+if (hasLinkedPreset && /^[0-9]{1,5}$/.test(linkedSeed)) {
+  $('seedVal').value = Number(linkedSeed);
+  toggleSeedLock();
+}
 
 // Inline controls use these module functions as their handlers.
 Object.assign(window, {

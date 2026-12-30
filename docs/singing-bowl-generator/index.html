@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Singing Bowl Generator | Campana</title>
+  <meta name="description" content="Make a singing bowl soundscape in Campana. Hear the Tempio preset, open the settings and seed from the demo, and export your own take.">
+  <link rel="canonical" href="https://bassimatte.github.io/campana/singing-bowl-generator/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Singing Bowl Generator | Campana">
+  <meta property="og:description" content="Listen to Tempio, then create a singing bowl soundscape in Campana.">
+  <meta property="og:url" content="https://bassimatte.github.io/campana/singing-bowl-generator/">
+  <meta property="og:image" content="https://bassimatte.github.io/campana/social-card.png">
+  <link rel="icon" type="image/png" href="../favicon.png">
+  <link rel="stylesheet" href="../recipes/recipes.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../">Campana</a>
+    <a href="../">Open the synthesizer</a>
+  </header>
+  <main>
+    <h1>Singing bowl generator</h1>
+    <p class="intro">Make a slow singing bowl soundscape in your browser. Tempio layers long, resonant notes in G Dorian. Listen for the gentle pulse where closely tuned partials beat against each other.</p>
+
+    <div class="takes">
+      <figure class="take">
+        <figcaption>
+          <h2>Tempio</h2>
+          <p id="tempio-description">A soft attack lets each note bloom. The bowl keeps ringing into the space between strikes.</p>
+          <dl class="settings">
+            <div><dt>Texture</dt><dd>Singing bowl</dd></div>
+            <div><dt>Key and scale</dt><dd>G Dorian</dd></div>
+            <div><dt>Tempo</dt><dd>35 BPM</dd></div>
+            <div><dt>Seed</dt><dd>3501</dd></div>
+          </dl>
+        </figcaption>
+        <audio controls preload="none" src="../recipes/tempio.mp3" aria-label="Listen to Tempio" aria-describedby="tempio-description"></audio>
+        <a class="try-preset" href="../?preset=tempio&amp;seed=3501">Try Tempio</a>
+      </figure>
+    </div>
+
+    <section class="steps" aria-labelledby="tempio-steps">
+      <h2>Shape the bowl resonance</h2>
+      <p>Open Tempio and press Play. In Tone, raise Beating to make the pulse more pronounced, or lengthen Attack for a softer onset. In Space, adjust Wet to control how far back the bowls sit.</p>
+      <p>To recreate the demo, keep the preset defaults and the linked seed, then select 30 s and MP3 under Export. Campana includes the decay tail after the last strike.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <nav class="recipe-nav" aria-label="Sound recipes">
+      <a href="./" aria-current="page">Singing bowls</a>
+      <a href="../church-bell-generator/">Church bells</a>
+      <a href="../carillon-generator/">Carillon</a>
+    </nav>
+    <a href="https://bassimatte.github.io/">Matteo Bassi</a>
+  </footer>
+</body>
+</html>
