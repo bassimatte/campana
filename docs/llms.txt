@@ -1,0 +1,12 @@
+# Campana — generative bells
+
+> Free browser instrument by Matteo Bassi (bassimat). Choose a bell sound and listen to how the decay overlaps the next strike. The guides below include audio examples and starting points for different resonances.
+
+## Official links
+
+- [Play online](https://bassimatte.github.io/campana/)
+- [singing bowl generator](https://bassimatte.github.io/campana/singing-bowl-generator/)
+- [church bell generator](https://bassimatte.github.io/campana/church-bell-generator/)
+- [carillon generator](https://bassimatte.github.io/campana/carillon-generator/)
+- [Source and usage terms](https://github.com/bassimatte/campana)
+- [Other instruments](https://bassimatte.github.io/)
