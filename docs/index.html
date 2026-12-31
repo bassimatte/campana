@@ -1037,6 +1037,11 @@ function trackUsage(eventName, properties = {}) {
     const value = String(properties[key] ?? '');
     if (allowed.includes(value)) props[key] = value;
   });
+  // Only the three allowlisted thresholds can become event suffixes.
+  if (eventName === 'campana_listening_reached' && props.duration) {
+    eventName += '_' + props.duration;
+    delete props.duration;
+  }
   if (!sendAnalyticsEvent(eventName, props) && pendingAnalyticsEvents.length < 20) {
     pendingAnalyticsEvents.push({ eventName, properties: props });
   }

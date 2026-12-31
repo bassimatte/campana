@@ -37,10 +37,12 @@ session replay or heatmaps for Campana.
 | `campana_play_requested` | The visitor requested playback | `preset`, `texture` |
 | `campana_audio_started` | The AudioWorklet began playing the locally generated stream | `preset`, `texture`, latency bucket |
 | `campana_audio_failed` | Browser playback could not start or continue | `stage`, coarse `reason`, `preset`, `texture` |
-| `campana_listening_reached` | Active playback reached 30 seconds, 2 minutes, or 5 minutes | `preset`, `duration` |
+| `campana_listening_reached_30s`, `_2m`, `_5m` | Active playback reached 30 seconds, 2 minutes, or 5 minutes | `preset` |
 | `campana_export_started` | The visitor started an export render | `preset`, `format`, `duration` |
 | `campana_export_completed` | The rendered download was prepared successfully | `preset`, `format`, `duration` |
 | `campana_export_failed` | Export start, render, or download failed | `stage`, `preset`, `format`, `duration` |
+
+For historical comparisons, add the earlier `campana_listening_reached` count filtered to the matching `duration` to the new suffixed event count. The three thresholds and playback timing are unchanged. Run `node --test test_umami_payloads.mjs` to verify the outgoing events offline.
 
 Preset analytics use the public values `sera`, `tempio`, `cristallo`,
 `cattedrale`, `deriva`, `notte`, `festa`, and `aurora`. The deprecated
@@ -76,8 +78,8 @@ Primary funnel:
 Page view
   -> campana_play_requested
   -> campana_audio_started
-  -> campana_listening_reached (30s)
-  -> campana_listening_reached (2m)
+  -> campana_listening_reached_30s
+  -> campana_listening_reached_2m
   -> campana_export_started
   -> campana_export_completed
 ```
@@ -85,7 +87,7 @@ Page view
 Keep the **Tag = campana** filter applied. Compare `campana_play_requested` with
 `campana_audio_started` to measure playback startup success, and compare
 `campana_export_started` with `campana_export_completed` to measure export
-completion. Break down `campana_audio_started`, `campana_listening_reached`, and
+completion. Break down `campana_audio_started`, each listening milestone, and
 `campana_export_completed` by the `preset` property to compare actual preset
 usage and depth of listening. Failure events can be broken down by their coarse
 stage and reason fields, then by preset, without collecting raw error messages.
