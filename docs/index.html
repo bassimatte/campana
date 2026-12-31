@@ -534,7 +534,19 @@
     .btn-start-export:disabled { opacity: 0.45; cursor: not-allowed; }
   </style>
   <script defer src="browser-audio/error-tracking.js"></script>
-</head>
+<style>
+#support-reminder:not([hidden]) {
+  position:fixed; z-index:20; top:max(12px,env(safe-area-inset-top)); right:12px;
+  box-sizing:border-box; width:min(400px,100% - 24px); max-height:60vh; overflow:auto;
+  padding:16px; background:var(--card); color:var(--text);
+  border:1px solid var(--card-border); border-radius:12px; box-shadow:0 6px 24px #0002;
+  font:14px/1.5 system-ui,sans-serif;
+}
+#support-reminder p { margin:0 0 8px; }
+#support-reminder :is(a,button) { display:inline-block; padding:8px 4px; background:none; border:none; font:inherit; font-size:13px; color:inherit; cursor:pointer; }
+#support-reminder a { font-weight:600; }
+#support-reminder button:hover { text-decoration:underline; }
+</style></head>
 <body>
 <div class="shell">
 
@@ -548,6 +560,7 @@
       <p class="app-tagline">Generative bell synthesizer &amp; ambient soundscapes</p>
     </div>
     <div class="hdr-right">
+      <a href="https://bassimatte.github.io/support/" target="_blank" rel="noopener" style="color:inherit;white-space:nowrap;font-size:12px;text-decoration:none">♡ Support</a>
       <span class="status-dot" id="statusDot"></span>
       <button class="info-btn" id="settingsBtn" onclick="openSettings()" title="Settings">⚙</button>
     </div>
@@ -757,6 +770,12 @@
 
 </div><!-- /shell -->
 
+<aside hidden id="support-reminder" aria-label="Optional support" aria-live="polite">
+  <p>If Campana has become part of your practice, a donation helps me keep it free and keep improving it.</p>
+  <a data-support-open href="https://bassimatte.github.io/support/" target="_blank" rel="noopener">♡ Support Campana</a>
+  <button type="button" data-support-later>Maybe later</button>
+  <button type="button" data-support-optout>Don’t ask again</button>
+</aside>
 <section class="about-campana" aria-labelledby="about-campana-title">
   <p class="about-campana-kicker">About the instrument</p>
   <h2 id="about-campana-title">Eight bell worlds, continuously recomposed.</h2>
@@ -913,6 +932,7 @@
       <p>Campana generates bell strikes and effects on your device. A Web Worker renders audio and an AudioWorklet plays it continuously. A separate worker renders 48 kHz stereo WAV, FLAC and MP3 downloads.</p>
 
       <h3>Privacy</h3>
+      <p>Optional support reminders use listening and export counts stored only in this browser.</p>
       <p>The public Campana website uses <a href="https://umami.is/" target="_blank" rel="noopener" style="color:var(--accent)">Umami</a> for anonymous, aggregate usage statistics. It records playback and export attempts, successful playback, broad listening-duration milestones, completed exports, and coarse failure categories so the project can be improved. Campana does not send seeds, control values, filenames, audio, or exact error messages. Analytics is disabled for local installations, repository forks, and the Railway backend.</p>
       <p>When enabled, Sentry receives error categories, app code locations and the app version. Automatic reports exclude raw error messages, seeds, control values and audio. Report a Problem sends the description you choose to submit. Do Not Track and Global Privacy Control disable error reporting.</p>
     </div>
@@ -1333,8 +1353,20 @@ function browserAudioAsset(path) {
   return new URL('./browser-audio/' + path, import.meta.url);
 }
 
+let supportPrompt;
+if (location.hostname === 'bassimatte.github.io' && location.pathname.startsWith('/campana/')) {
+  import('./support.mjs').then(({createSupportPrompt}) => {
+    const panel = document.getElementById('support-reminder');
+    supportPrompt = createSupportPrompt(panel, () => !playback && !exportWorker && !document.querySelector('.modal-overlay.open, dialog[open]'));
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !panel.hidden) supportPrompt.hide();
+    });
+  }).catch(() => {});
+}
+
 function stopPlayback(fade = true) {
   const session = playback;
+  if (session?.started) supportPrompt?.recordListening(audioCtx.currentTime - session.supportStart);
   playback = null;
   isDirty = false;
   clearListeningMilestones();
@@ -1368,6 +1400,7 @@ function stopPlayback(fade = true) {
 }
 
 async function startPlayback() {
+  supportPrompt?.hide();
   const requestedAt = performance.now();
   if (!seedLocked) {
     $('seedVal').value = Math.floor(Math.random() * 100000);
@@ -1427,6 +1460,7 @@ async function startPlayback() {
       if (!session.started) {
         clearTimeout(session.timer);
         session.started = true;
+        session.supportStart = audioCtx.currentTime;
         setStatus('Playing', 'playing');
         trackUsage('campana_audio_started', {
           ...analytics,
@@ -1454,7 +1488,10 @@ async function startPlayback() {
 }
 
 function togglePlay() {
-  if (playback && !isDirty) stopPlayback();
+  if (playback && !isDirty) {
+    stopPlayback();
+    supportPrompt?.show($('playBtn'));
+  }
   else {
     if (playback) stopPlayback();
     startPlayback();
@@ -1472,6 +1509,7 @@ function finishExport(message) {
 }
 
 function renderExport() {
+  supportPrompt?.hide();
   if (exportWorker) return;
   const minutes = exportDurMinutes;
   const format = exportFormat;
@@ -1518,6 +1556,8 @@ function renderExport() {
           link.remove();
           trackUsage('campana_export_completed', analytics);
           finishExport('Download ready');
+          supportPrompt?.recordExport();
+          supportPrompt?.show($('exportBtn'));
         } catch (error) {
           fail(error);
         }
