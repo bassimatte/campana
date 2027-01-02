@@ -12,22 +12,54 @@
   <meta property="og:url" content="https://bassimatte.github.io/campana/singing-bowl-generator/">
   <meta property="og:image" content="https://bassimatte.github.io/campana/social-card.png">
   <link rel="icon" type="image/png" href="../favicon.png">
+<link rel="stylesheet" href="/app/globals.css">
+<link rel="stylesheet" href="/guides/library.css?v=site-header">
+<link rel="stylesheet" href="/public/site-navigation.css?v=portfolio-layout">
+<script src="/public/home-navigation.js?v=site-header" defer></script>
   <link rel="stylesheet" href="../recipes/recipes.css">
 </head>
 <body>
-  <header class="site-header">
-    <a class="brand" href="../">Campana</a>
-    <a href="../">Open the synthesizer</a>
-  </header>
-  <main>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header portfolio-header">
+  <a class="wordmark" href="/" aria-label="Matteo Bassi, home">
+    <span class="wordmark-mark">MB</span><span class="wordmark-handle">/ bassimat</span>
+  </a>
+  <nav class="portfolio-desktop-nav" aria-label="Primary navigation">
+    <a href="/#instruments">Browser Instruments</a>
+    <a href="/#officina">VST3 &amp; Max for Live</a>
+    <a href="/#listen">Listen</a>
+    <a href="/#aliseo">Aliseo</a>
+  </nav>
+  <details class="portfolio-mobile-menu">
+    <summary>Menu <span aria-hidden="true"></span></summary>
+    <nav class="portfolio-mobile-nav" aria-label="Primary navigation">
+      <a href="/#instruments">Browser Instruments</a>
+      <a href="/#officina">VST3 &amp; Max for Live</a>
+      <a href="/#listen">Listen</a>
+      <a href="/#aliseo">Aliseo</a>
+    </nav>
+  </details>
+  <div class="language-switcher" aria-label="Language selection">
+    <a href="/campana/singing-bowl-generator/" hreflang="en" lang="en" aria-label="English" class="active" aria-current="page">EN</a>
+    <i aria-hidden="true">/</i>
+    <a href="/it/" hreflang="it" lang="it" aria-label="Pagina iniziale in italiano" title="Pagina iniziale in italiano">IT</a>
+  </div>
+</header>
+<div class="guide-library">
+<main id="main">
+    <small>Campana / Sound recipe</small>
     <h1>Singing bowl generator</h1>
-    <p class="intro">Make a slow singing bowl soundscape in your browser. Tempio layers long, resonant notes in G Dorian. Listen for the gentle pulse where closely tuned partials beat against each other.</p>
-
+    <p class="lead">Open <strong>Tempio</strong> and press <strong>Play</strong>. Listen for a slow pulse as two notes close in pitch ring together.</p>
+    <nav aria-label="Campana">
+      <a href="../">Open Campana</a>
+      <a href="/guides/campana/">Read the guide</a>
+      <a href="/guides/campana/faq/">FAQ</a>
+    </nav>
     <div class="takes">
       <figure class="take">
         <figcaption>
           <h2>Tempio</h2>
-          <p id="tempio-description">A soft attack lets each note bloom. The bowl keeps ringing into the space between strikes.</p>
+          <p id="tempio-description">The notes in G Dorian start softly and ring into the gaps between strikes.</p>
           <dl class="settings">
             <div><dt>Texture</dt><dd>Singing bowl</dd></div>
             <div><dt>Key and scale</dt><dd>G Dorian</dd></div>
@@ -36,24 +68,27 @@
           </dl>
         </figcaption>
         <audio controls preload="none" src="../recipes/tempio.mp3" aria-label="Listen to Tempio" aria-describedby="tempio-description"></audio>
-        <a class="try-preset" href="../?preset=tempio&amp;seed=3501">Try Tempio</a>
+        <a class="try-preset button button-primary" href="../?preset=tempio&amp;seed=3501">Try Tempio</a>
       </figure>
     </div>
 
-    <section class="steps" aria-labelledby="tempio-steps">
-      <h2>Shape the bowl resonance</h2>
-      <p>Open Tempio and press Play. In Tone, raise Beating to make the pulse more pronounced, or lengthen Attack for a softer onset. In Space, adjust Wet to control how far back the bowls sit.</p>
-      <p>To recreate the demo, keep the preset defaults and the linked seed, then select 30 s and MP3 under Export. Campana includes the decay tail after the last strike.</p>
-    </section>
-  </main>
-
-  <footer class="site-footer">
+    <h2 id="tempio-steps">Shape the bowl resonance</h2>
+    <ol>
+      <li>In <strong>Tone</strong>, raise <strong>Beating</strong> to hear the pulse more clearly.</li>
+      <li>Lengthen <strong>Attack</strong> to soften the start of each note.</li>
+      <li>In <strong>Space</strong>, adjust <strong>Wet</strong> to make the bowls sound closer or farther away.</li>
+    </ol>
+    <p>During playback, press <strong>Apply changes</strong> after each adjustment.</p>
+    <h2>Recreate the example</h2>
+    <p>Open the preset from this page and keep its settings and seed. In <strong>Export</strong>, choose <strong>30 s</strong> and <strong>MP3</strong>. Campana lets the last note ring out.</p>
+    <h2>Sound recipes</h2>
     <nav class="recipe-nav" aria-label="Sound recipes">
       <a href="./" aria-current="page">Singing bowls</a>
       <a href="../church-bell-generator/">Church bells</a>
       <a href="../carillon-generator/">Carillon</a>
     </nav>
-    <a href="https://bassimatte.github.io/">Matteo Bassi</a>
-  </footer>
+</main>
+<footer><a href="/">Matteo Bassi</a><a href="/guides/">All guides</a><a href="/officina/">VST3 catalog</a><a href="/support/">Support</a></footer>
+</div>
 </body>
 </html>

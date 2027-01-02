@@ -12,22 +12,54 @@
   <meta property="og:url" content="https://bassimatte.github.io/campana/carillon-generator/">
   <meta property="og:image" content="https://bassimatte.github.io/campana/social-card.png">
   <link rel="icon" type="image/png" href="../favicon.png">
+<link rel="stylesheet" href="/app/globals.css">
+<link rel="stylesheet" href="/guides/library.css?v=site-header">
+<link rel="stylesheet" href="/public/site-navigation.css?v=portfolio-layout">
+<script src="/public/home-navigation.js?v=site-header" defer></script>
   <link rel="stylesheet" href="../recipes/recipes.css">
 </head>
 <body>
-  <header class="site-header">
-    <a class="brand" href="../">Campana</a>
-    <a href="../">Open the synthesizer</a>
-  </header>
-  <main>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header portfolio-header">
+  <a class="wordmark" href="/" aria-label="Matteo Bassi, home">
+    <span class="wordmark-mark">MB</span><span class="wordmark-handle">/ bassimat</span>
+  </a>
+  <nav class="portfolio-desktop-nav" aria-label="Primary navigation">
+    <a href="/#instruments">Browser Instruments</a>
+    <a href="/#officina">VST3 &amp; Max for Live</a>
+    <a href="/#listen">Listen</a>
+    <a href="/#aliseo">Aliseo</a>
+  </nav>
+  <details class="portfolio-mobile-menu">
+    <summary>Menu <span aria-hidden="true"></span></summary>
+    <nav class="portfolio-mobile-nav" aria-label="Primary navigation">
+      <a href="/#instruments">Browser Instruments</a>
+      <a href="/#officina">VST3 &amp; Max for Live</a>
+      <a href="/#listen">Listen</a>
+      <a href="/#aliseo">Aliseo</a>
+    </nav>
+  </details>
+  <div class="language-switcher" aria-label="Language selection">
+    <a href="/campana/carillon-generator/" hreflang="en" lang="en" aria-label="English" class="active" aria-current="page">EN</a>
+    <i aria-hidden="true">/</i>
+    <a href="/it/" hreflang="it" lang="it" aria-label="Pagina iniziale in italiano" title="Pagina iniziale in italiano">IT</a>
+  </div>
+</header>
+<div class="guide-library">
+<main id="main">
+    <small>Campana / Sound recipe</small>
     <h1>Carillon generator</h1>
-    <p class="intro">Make bright, interlocking handbell patterns with Campana. Festa builds brisk phrases around a C-major progression and varies the note order as it plays.</p>
-
+    <p class="lead">Open <strong>Festa</strong> and press <strong>Play</strong>. Listen for the quick handbells over the lower bell. The notes change order as the pattern repeats.</p>
+    <nav aria-label="Campana">
+      <a href="../">Open Campana</a>
+      <a href="/guides/campana/">Read the guide</a>
+      <a href="/guides/campana/faq/">FAQ</a>
+    </nav>
     <div class="takes">
       <figure class="take">
         <figcaption>
           <h2>Festa</h2>
-          <p id="festa-description">Quick handbell arpeggios over a lower bell part. A short room tail keeps the rhythmic pattern clear.</p>
+          <p id="festa-description">Festa plays a pattern in C major. A short reverb keeps the notes clear.</p>
           <dl class="settings">
             <div><dt>Texture</dt><dd>Handbell</dd></div>
             <div><dt>Key and scale</dt><dd>C major</dd></div>
@@ -36,24 +68,27 @@
           </dl>
         </figcaption>
         <audio controls preload="none" src="../recipes/festa.mp3" aria-label="Listen to Festa" aria-describedby="festa-description"></audio>
-        <a class="try-preset" href="../?preset=festa&amp;seed=10401">Try Festa</a>
+        <a class="try-preset button button-primary" href="../?preset=festa&amp;seed=10401">Try Festa</a>
       </figure>
     </div>
 
-    <section class="steps" aria-labelledby="festa-steps">
-      <h2>Shape the carillon pattern</h2>
-      <p>Open Festa and press Play. Try a slower BPM in Rhythm to hear how the voices fit together. Reduce Density to leave more space, or shorten Decay in Tone to sharpen the rhythm. Press Apply changes after adjusting the controls during playback.</p>
-      <p>To recreate the demo, keep the preset defaults and the linked seed, then select 30 s and MP3 under Export. Campana includes the decay tail after the last strike.</p>
-    </section>
-  </main>
-
-  <footer class="site-footer">
+    <h2 id="festa-steps">Shape the carillon pattern</h2>
+    <ol>
+      <li>In <strong>Rhythm</strong>, lower the tempo to hear how the two parts fit together.</li>
+      <li>Reduce <strong>Density</strong> to leave more space between notes.</li>
+      <li>In <strong>Tone</strong>, shorten <strong>Decay</strong> to make each strike stand out.</li>
+    </ol>
+    <p>During playback, press <strong>Apply changes</strong> after each adjustment.</p>
+    <h2>Recreate the example</h2>
+    <p>Open the preset from this page and keep its settings and seed. In <strong>Export</strong>, choose <strong>30 s</strong> and <strong>MP3</strong>. Campana lets the last note ring out.</p>
+    <h2>Sound recipes</h2>
     <nav class="recipe-nav" aria-label="Sound recipes">
       <a href="../singing-bowl-generator/">Singing bowls</a>
       <a href="../church-bell-generator/">Church bells</a>
       <a href="./" aria-current="page">Carillon</a>
     </nav>
-    <a href="https://bassimatte.github.io/">Matteo Bassi</a>
-  </footer>
+</main>
+<footer><a href="/">Matteo Bassi</a><a href="/guides/">All guides</a><a href="/officina/">VST3 catalog</a><a href="/support/">Support</a></footer>
+</div>
 </body>
 </html>

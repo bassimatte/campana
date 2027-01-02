@@ -12,22 +12,54 @@
   <meta property="og:url" content="https://bassimatte.github.io/campana/church-bell-generator/">
   <meta property="og:image" content="https://bassimatte.github.io/campana/social-card.png">
   <link rel="icon" type="image/png" href="../favicon.png">
+<link rel="stylesheet" href="/app/globals.css">
+<link rel="stylesheet" href="/guides/library.css?v=site-header">
+<link rel="stylesheet" href="/public/site-navigation.css?v=portfolio-layout">
+<script src="/public/home-navigation.js?v=site-header" defer></script>
   <link rel="stylesheet" href="../recipes/recipes.css">
 </head>
 <body>
-  <header class="site-header">
-    <a class="brand" href="../">Campana</a>
-    <a href="../">Open the synthesizer</a>
-  </header>
-  <main>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header portfolio-header">
+  <a class="wordmark" href="/" aria-label="Matteo Bassi, home">
+    <span class="wordmark-mark">MB</span><span class="wordmark-handle">/ bassimat</span>
+  </a>
+  <nav class="portfolio-desktop-nav" aria-label="Primary navigation">
+    <a href="/#instruments">Browser Instruments</a>
+    <a href="/#officina">VST3 &amp; Max for Live</a>
+    <a href="/#listen">Listen</a>
+    <a href="/#aliseo">Aliseo</a>
+  </nav>
+  <details class="portfolio-mobile-menu">
+    <summary>Menu <span aria-hidden="true"></span></summary>
+    <nav class="portfolio-mobile-nav" aria-label="Primary navigation">
+      <a href="/#instruments">Browser Instruments</a>
+      <a href="/#officina">VST3 &amp; Max for Live</a>
+      <a href="/#listen">Listen</a>
+      <a href="/#aliseo">Aliseo</a>
+    </nav>
+  </details>
+  <div class="language-switcher" aria-label="Language selection">
+    <a href="/campana/church-bell-generator/" hreflang="en" lang="en" aria-label="English" class="active" aria-current="page">EN</a>
+    <i aria-hidden="true">/</i>
+    <a href="/it/" hreflang="it" lang="it" aria-label="Pagina iniziale in italiano" title="Pagina iniziale in italiano">IT</a>
+  </div>
+</header>
+<div class="guide-library">
+<main id="main">
+    <small>Campana / Sound recipe</small>
     <h1>Church bell generator</h1>
-    <p class="intro">Generate church bells in your browser. Sera evokes a warm dusk peal, and Cattedrale leaves long spaces between heavy bronze tolls. Both presets are in D minor.</p>
-
+    <p class="lead">Try <strong>Sera</strong> for a steady peal or <strong>Cattedrale</strong> for slower, heavier bells. Both play in D minor.</p>
+    <nav aria-label="Campana">
+      <a href="../">Open Campana</a>
+      <a href="/guides/campana/">Read the guide</a>
+      <a href="/guides/campana/faq/">FAQ</a>
+    </nav>
     <div class="takes">
       <figure class="take">
         <figcaption>
           <h2>Sera</h2>
-          <p id="sera-description">A warm church-bell texture with a moving upper voice and occasional low notes under the peal.</p>
+          <p id="sera-description">Listen for a low bell under the higher notes.</p>
           <dl class="settings">
             <div><dt>Texture</dt><dd>Church bell</dd></div>
             <div><dt>Key and scale</dt><dd>D minor</dd></div>
@@ -36,13 +68,13 @@
           </dl>
         </figcaption>
         <audio controls preload="none" src="../recipes/sera.mp3" aria-label="Listen to Sera" aria-describedby="sera-description"></audio>
-        <a class="try-preset" href="../?preset=sera&amp;seed=4501">Try Sera</a>
+        <a class="try-preset button button-primary" href="../?preset=sera&amp;seed=4501">Try Sera</a>
       </figure>
 
       <figure class="take">
         <figcaption>
           <h2>Cattedrale</h2>
-          <p id="cattedrale-description">A clapper strike sets off low bronze partials. The tail has room to fade before the next toll.</p>
+          <p id="cattedrale-description">Listen to the low bronze bell fade away before the next strike.</p>
           <dl class="settings">
             <div><dt>Texture</dt><dd>Bronze</dd></div>
             <div><dt>Key and scale</dt><dd>D minor</dd></div>
@@ -51,24 +83,27 @@
           </dl>
         </figcaption>
         <audio controls preload="none" src="../recipes/cattedrale.mp3" aria-label="Listen to Cattedrale" aria-describedby="cattedrale-description"></audio>
-        <a class="try-preset" href="../?preset=cattedrale&amp;seed=2801">Try Cattedrale</a>
+        <a class="try-preset button button-primary" href="../?preset=cattedrale&amp;seed=2801">Try Cattedrale</a>
       </figure>
     </div>
 
-    <section class="steps" aria-labelledby="church-steps">
-      <h2>Shape the tolls</h2>
-      <p>Choose either preset and press Play. In Tone, adjust Strike for a sharper or softer clapper, and use Decay to change how long the metal rings. Raise Room in Space for a longer reverb tail.</p>
-      <p>To recreate either demo, keep its preset defaults and linked seed, then select 30 s and MP3 under Export. Campana includes the decay tail after the last strike.</p>
-    </section>
-  </main>
-
-  <footer class="site-footer">
+    <h2 id="sera-steps">Shape the tolls</h2>
+    <ol>
+      <li>Open either preset and press <strong>Play</strong>. In <strong>Tone</strong>, adjust <strong>Strike</strong> to hear a softer or sharper hit.</li>
+      <li>Change <strong>Decay</strong> and listen to how long the bell rings.</li>
+      <li>In <strong>Space</strong>, raise <strong>Room</strong> for a longer reverb.</li>
+    </ol>
+    <p>During playback, press <strong>Apply changes</strong> after each adjustment.</p>
+    <h2>Recreate the example</h2>
+    <p>Open the preset from this page and keep its settings and seed. In <strong>Export</strong>, choose <strong>30 s</strong> and <strong>MP3</strong>. Campana lets the last note ring out.</p>
+    <h2>Sound recipes</h2>
     <nav class="recipe-nav" aria-label="Sound recipes">
       <a href="../singing-bowl-generator/">Singing bowls</a>
       <a href="./" aria-current="page">Church bells</a>
       <a href="../carillon-generator/">Carillon</a>
     </nav>
-    <a href="https://bassimatte.github.io/">Matteo Bassi</a>
-  </footer>
+</main>
+<footer><a href="/">Matteo Bassi</a><a href="/guides/">All guides</a><a href="/officina/">VST3 catalog</a><a href="/support/">Support</a></footer>
+</div>
 </body>
 </html>
