@@ -533,7 +533,7 @@
     .btn-start-export:hover { opacity: 0.88; }
     .btn-start-export:disabled { opacity: 0.45; cursor: not-allowed; }
   </style>
-  <script defer src="browser-audio/error-tracking.js"></script>
+  <script defer src="browser-audio/error-tracking.js?v=2"></script>
 <style>
 #support-reminder:not([hidden]) {
   position:fixed; z-index:20; top:max(12px,env(safe-area-inset-top)); right:12px;
@@ -934,7 +934,8 @@
       <h3>Privacy</h3>
       <p>Optional support reminders use listening and export counts stored only in this browser.</p>
       <p>The public Campana website uses <a href="https://umami.is/" target="_blank" rel="noopener" style="color:var(--accent)">Umami</a> for anonymous, aggregate usage statistics. It records playback and export attempts, successful playback, broad listening-duration milestones, completed exports, and coarse failure categories so the project can be improved. Campana does not send seeds, control values, filenames, audio, or exact error messages. Analytics is disabled for local installations, repository forks, and the Railway backend.</p>
-      <p>When enabled, Sentry receives error categories, app code locations and the app version. Automatic reports exclude raw error messages, seeds, control values and audio. Report a Problem sends the description you choose to submit. Do Not Track and Global Privacy Control disable error reporting.</p>
+      <p>Bassimat Monitor, hosted on Cloudflare, also records these actions, page load time, error categories, code locations and the app version. It groups activity with a random ID that changes when you reload. It records the country, browser, device type and referral category. It does not record your screen, audio or form text. Do Not Track and Global Privacy Control disable this monitor.</p>
+      <p>When enabled, Sentry receives error categories, app code locations and the app version. Automatic reports exclude raw error messages, seeds, control values and audio. Report a Problem sends the description you choose to submit to Sentry. Do Not Track and Global Privacy Control disable error reporting.</p>
     </div>
     <div class="modal-foot">48 kHz · 16-bit stereo · generative · infinite<br>Created by <a href="https://freesound.org/people/bassimat/" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none">Matteo Bassi</a><br><a class="creator-link" href="https://bassimatte.github.io/#instruments">More tools by Matteo Bassi ↗</a></div>
   </div>
@@ -993,6 +994,8 @@ const CAMPANA_ANALYTICS_SCHEMA = Object.freeze({
 const pendingAnalyticsEvents = [];
 
 function analyticsIsConfigured() {
+  if (['1', 'yes'].includes(navigator.doNotTrack) || window.doNotTrack === '1' ||
+      navigator.globalPrivacyControl === true) return false;
   const isCanonicalPage = location.hostname === CAMPANA_ANALYTICS_HOST &&
     (location.pathname === CAMPANA_ANALYTICS_PATH ||
       location.pathname.startsWith(`${CAMPANA_ANALYTICS_PATH}/`));
@@ -1002,8 +1005,11 @@ function analyticsIsConfigured() {
 }
 
 function sendAnalyticsEvent(eventName, properties) {
-  if (typeof window.umami?.track !== 'function') return false;
-  window.umami.track(eventName, properties);
+  try {
+    if (typeof window.umami?.track !== 'function') return false;
+    const sent = window.umami.track(eventName, properties);
+    Promise.resolve(sent).catch(() => {});
+  } catch { /* Do not retry a failed delivery or interrupt the instrument. */ }
   return true;
 }
 
@@ -1042,6 +1048,7 @@ function trackUsage(eventName, properties = {}) {
     eventName += '_' + props.duration;
     delete props.duration;
   }
+  window.campanaMonitor?.(eventName, props);
   if (!sendAnalyticsEvent(eventName, props) && pendingAnalyticsEvents.length < 20) {
     pendingAnalyticsEvents.push({ eventName, properties: props });
   }

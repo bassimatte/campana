@@ -45,6 +45,6 @@ The bundled FLAC and MP3 encoders are the same versions used by Mantice. See the
 
 ## Analytics
 
-The canonical GitHub Pages app supports privacy-safe Umami product analytics.
+The canonical GitHub Pages app uses Umami and Bassimat Monitor for usage statistics.
 See [ANALYTICS.md](../ANALYTICS.md) for the event schema, privacy controls, and
 Sentry error reporting setup.

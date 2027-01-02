@@ -1,4 +1,4 @@
-# Campana Umami Analytics
+# Campana analytics and error monitoring
 
 ## Purpose
 
@@ -17,18 +17,45 @@ bassimatte.github.io/campana/
 
 It remains disabled on local installations, repository forks, previews, and the
 Railway backend. Search parameters and URL fragments are excluded, and the
-tracker respects the browser's Do Not Track setting.
+three integrations respect Do Not Track and Global Privacy Control.
 
-Campana does not send:
+Automatic reports exclude the following data.
 
 - Seeds or exact control values
 - Filenames, audio, or generated content
 - Raw errors or tracebacks
 - Free-form text
-- User or session identifiers supplied by Campana
+- User accounts or persistent visitor identifiers
 
 All custom events and properties pass through explicit allowlists. Do not enable
 session replay or heatmaps for Campana.
+
+## Bassimat Monitor pilot
+
+The public player mirrors the final playback, listening and export events to
+Bassimat Monitor after validating their properties. The monitor removes the
+`campana_` prefix and records the project separately. It also measures page
+loads and duration of page loading, and groups exceptions and failed actions
+by category. Country, device type, browser family and referrer category help
+diagnose issues. A new random identifier links events for one page lifetime.
+The tracker uses no cookies. Manual problem descriptions go to Sentry only.
+
+The loader uses the short GitHub Pages revision from the same configuration
+as Sentry. It loads the tracker independently of Sentry's SDK and checks
+the script integrity digest. Update that digest when releasing a new tracker.
+A blocked script, a quota rejection or a failed request leaves playback and
+exports available. To roll back, remove the monitor loader and its dispatch
+from `trackUsage`. Keep the Umami and Sentry paths.
+
+Run the integration check with local copies of the three scripts. Chromium
+intercepts the uploads and tests normal delivery, outages and privacy controls.
+
+```sh
+curl -fsSLo /tmp/campana-monitor.js https://bassimat-monitor.bassi-matteo.workers.dev/tracker.js
+curl -fsSLo /tmp/campana-umami.js https://cloud.umami.is/script.js
+curl -fsSLo /tmp/campana-sentry-sdk.js https://browser.sentry-cdn.com/9.47.0/bundle.min.js
+python test_monitor_browser.py /tmp/campana-monitor.js /tmp/campana-umami.js /tmp/campana-sentry-sdk.js
+```
 
 ## Events
 

@@ -2,7 +2,36 @@
   const origin = 'https://bassimatte.github.io';
   const page = /^\/campana\/(?:index\.html)?$/;
   if (location.origin !== origin || !page.test(location.pathname) ||
-      ['1', 'yes'].includes(navigator.doNotTrack) || navigator.globalPrivacyControl === true) return;
+      ['1', 'yes'].includes(navigator.doNotTrack) || window.doNotTrack === '1' ||
+      navigator.globalPrivacyControl === true) return;
+
+  // Only short, allowlisted product events enter this queue. Never replay
+  // manual reports, or send an extra event when Umami drains its own queue.
+  const earlyActions = [];
+  let loading = true;
+  window.campanaMonitor = (name, properties) => {
+    try {
+      if (window.Bassimat) window.Bassimat.track(name, properties);
+      else if (loading && earlyActions.length < 20) earlyActions.push([name, properties]);
+    } catch { /* Optional reporting must not interrupt playback or Umami. */ }
+  };
+
+  function startMonitor(sha) {
+    const monitor = 'https://bassimat-monitor.bassi-matteo.workers.dev';
+    const script = document.createElement('script');
+    script.src = monitor + '/tracker.js';
+    script.integrity = 'sha384-wntOrWe2iuwUf20iaCpeFA+UxLAX0MIG2mF+g7c+M9gA5Fnd0wY63SzEzBjQebaY';
+    script.crossOrigin = 'anonymous';
+    script.referrerPolicy = 'no-referrer';
+    script.dataset.project = 'campana';
+    script.dataset.version = /^[a-f0-9]{40}$/.test(sha) ? sha.slice(0, 7) : 'unknown';
+    script.dataset.endpoint = monitor + '/collect';
+    script.onload = script.onerror = () => {
+      loading = false;
+      for (const action of earlyActions.splice(0)) window.campanaMonitor(...action);
+    };
+    document.head.appendChild(script);
+  }
 
   const allowedTags = {
     workflow: ['uncaught', 'rejection', 'playback', 'export'],
@@ -120,13 +149,18 @@
     row.hidden = false;
   }
 
-  async function start() {
+  async function readConfig() {
     try {
       const response = await fetch('/campana/error-tracking-config.json', {
         cache: 'no-cache', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer',
       });
-      if (!response.ok) return;
-      const { dsn, sha } = await response.json();
+      if (response.ok) return (await response.json()) || {};
+    } catch { /* Monitoring can still run without a revision or a Sentry DSN. */ }
+    return {};
+  }
+
+  async function startSentry({ dsn, sha }) {
+    try {
       const publicDsn = /^https:\/\/[a-f0-9]{32}@o[0-9]+\.ingest(?:\.[a-z0-9-]+)?\.sentry\.io\/[0-9]+$/;
       if (!publicDsn.test(dsn) || !/^[a-f0-9]{40}$/.test(sha)) return;
 
@@ -160,5 +194,8 @@
     }
   }
 
-  start();
+  readConfig().then(config => {
+    startSentry(config);
+    try { startMonitor(config.sha); } catch { loading = false; earlyActions.length = 0; }
+  });
 })();
